@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClairAI — Platform Reliability Intelligence</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<style>
+:root{
+  --bg:#050308;
+  --bg-2:#0a0714;
+  --violet:#8b5cf6;
+  --violet-2:#a855f7;
+  --blue:#3b82f6;
+  --cyan:#22d3ee;
+  --pink:#ec4899;
+  --ink:#f4f2fa;
+  --ink-dim:#b8b3cf;
+  --line:rgba(255,255,255,0.08);
+  --glass:rgba(255,255,255,0.04);
+}
+*{box-sizing:border-box}
+html,body{background:#040308 radial-gradient(ellipse 90% 60% at 50% 0%,#0d0a18 0%,#040308 55%,#000000 100%) fixed;
+color:var(--ink);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;overflow-x:hidden;scroll-behavior:auto;}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+::selection{background:var(--violet);color:#fff;}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--violet),var(--blue));border-radius:8px}
+
+.grad-text{background:linear-gradient(90deg,var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:gradShift 6s ease infinite;}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+.glass{background:rgba(20,18,32,0.55);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,0.08);box-shadow:0 15px 60px rgba(0,0,0,0.45),0 0 40px -20px rgba(139,92,246,0.35);transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s ease,border-color .45s ease;}
+.glass:hover{transform:translateY(-8px) scale(1.02);border-color:rgba(255,255,255,0.16);box-shadow:0 25px 80px rgba(0,0,0,0.5),0 0 60px -15px rgba(139,92,246,0.45);}
+
+.hero-card-shine{position:relative;overflow:hidden;}
+
+/* ===== Shine effect for all content cards (glass + border-anim) ===== */
+.glass.border-anim{position:relative;}
+
+
+/* ===== Glow Mesh Background component ===== */
+.glow-mesh{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;isolation:isolate;}
+.glow-mesh .blob{position:absolute;border-radius:50%;mix-blend-mode:screen;will-change:transform,opacity;transform:translateZ(0);}
+.glow-mesh.blend-bottom::after{content:none;}
+.glow-mesh.blend-top::before{content:none;}
+
+@keyframes meshDrift1{0%,100%{transform:translate(0,0) scale(1) rotate(0deg)}33%{transform:translate(4%,-5%) scale(1.08) rotate(6deg)}66%{transform:translate(-3%,4%) scale(0.96) rotate(-4deg)}}
+@keyframes meshDrift2{0%,100%{transform:translate(0,0) scale(1) rotate(0deg)}50%{transform:translate(-5%,6%) scale(1.1) rotate(-8deg)}}
+@keyframes meshDrift3{0%,100%{transform:translate(0,0) scale(1) rotate(0deg)}40%{transform:translate(5%,3%) scale(0.94) rotate(5deg)}75%{transform:translate(-4%,-3%) scale(1.05) rotate(-3deg)}}
+
+/* Global vignette + floating aurora field */
+.page-vignette{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse 120% 90% at 50% 50%,transparent 55%,rgba(2,1,5,0.55) 100%);}
+.glow-mesh{display:none !important;}
+.aurora-field{display:none !important;}
+.noise-overlay{opacity:0.02 !important;}
+.cursor-aurora{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.cursor-aurora .c-blob{position:absolute;border-radius:50%;mix-blend-mode:screen;will-change:transform;transform:translate3d(0,0,0);}
+
+.aurora{position:absolute;inset:0;overflow:hidden;pointer-events:none;filter:blur(130px);opacity:0.35;}
+.aurora span{position:absolute;border-radius:9999px;mix-blend-mode:screen;}
+.aurora .a1{width:60vw;height:60vw;left:-10vw;top:-15vw;background:radial-gradient(circle,rgba(139,92,246,0.4),transparent 70%);animation:float1 18s ease-in-out infinite;}
+.aurora .a2{width:50vw;height:50vw;right:-10vw;top:5vw;background:radial-gradient(circle,rgba(59,130,246,0.32),transparent 70%);animation:float2 22s ease-in-out infinite;}
+.aurora .a3{width:40vw;height:40vw;left:30vw;bottom:-15vw;background:radial-gradient(circle,rgba(236,72,153,0.24),transparent 70%);animation:float3 26s ease-in-out infinite;}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(6vw,4vw) scale(1.15)}}
+@keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-5vw,6vw) scale(1.1)}}
+@keyframes float3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4vw,-5vw) scale(1.2)}}
+
+.grid-bg{background-image:linear-gradient(rgba(139,92,246,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,0.08) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,black 40%,transparent 100%);animation:gridMove 30s linear infinite;}
+@keyframes gridMove{0%{background-position:0 0}100%{background-position:44px 44px}}
+
+.spotlight{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(600px circle at var(--mx,50%) var(--my,50%),rgba(139,92,246,0.10),transparent 40%);}
+
+.cursor-glow{position:fixed;width:22px;height:22px;border:1px solid rgba(196,181,253,0.6);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s,background .2s;mix-blend-mode:screen;}
+
+.card-tilt{transform-style:preserve-3d;transition:transform .15s ease-out;}
+
+.magnetic{transition:transform .08s ease-out,background-color .08s ease-out,border-color .08s ease-out;}
+
+.nav-link{position:relative;}
+.nav-link::after{content:'';position:absolute;left:0;bottom:-4px;width:0;height:1.5px;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .3s ease;}
+.nav-link:hover::after{width:100%;}
+
+.btn-primary{background:linear-gradient(90deg,var(--violet),var(--pink));position:relative;overflow:hidden;}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.35),transparent);transform:translateX(-120%);}
+.btn-primary:hover::before{animation:sweep .35s ease;}
+@keyframes sweep{to{transform:translateX(120%)}}
+
+.ripple{position:relative;overflow:hidden;}
+.ripple-el{position:absolute;border-radius:50%;background:rgba(255,255,255,0.5);transform:scale(0);animation:rip .6s ease-out;pointer-events:none;}
+@keyframes rip{to{transform:scale(4);opacity:0;}}
+
+.border-anim{position:relative;border-radius:20px;}
+.border-anim::before{content:'';position:absolute;inset:0;border-radius:20px;padding:1px;background:linear-gradient(120deg,rgba(139,92,246,0.6),rgba(59,130,246,0.1),rgba(236,72,153,0.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;background-size:300% 300%;animation:borderShift 6s linear infinite;opacity:0;transition:opacity .4s;}
+.border-anim:hover::before{opacity:1;}
+@keyframes borderShift{0%{background-position:0% 0%}100%{background-position:300% 300%}}
+
+.section-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);font-weight:600;}
+.section-eyebrow::before{content:'';width:16px;height:1px;background:linear-gradient(90deg,var(--violet),var(--cyan));}
+
+.blink{animation:blink 1s step-start infinite;}
+@keyframes blink{50%{opacity:0}}
+
+.progress-bar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--violet),var(--blue),var(--cyan));z-index:9998;width:0%;}
+
+
+
+.marquee-track{display:flex;gap:2rem;animation:marquee 32s linear infinite;padding:14px 0 6px;}
+.marquee-track>div{position:relative;z-index:1;}
+.marquee-track>div:hover{z-index:20;}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.pulse-ring{animation:pulseRing 2.4s cubic-bezier(0.4,0,0.6,1) infinite;}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(139,92,246,0.5)}70%{box-shadow:0 0 0 14px rgba(139,92,246,0)}100%{box-shadow:0 0 0 0 rgba(139,92,246,0)}}
+
+.check-draw{stroke-dasharray:20;stroke-dashoffset:20;}
+
+.faq-item[open] summary .chev{transform:rotate(180deg);}
+
+.reveal-mask{overflow:hidden;}
+
+canvas{display:block;}
+
+.orbit-ring{position:absolute;border:1px solid rgba(168,139,250,0.18);border-radius:50%;}
+.orbit-core{position:absolute;border-radius:50%;background:conic-gradient(from 0deg,rgba(139,92,246,0.35),rgba(59,130,246,0.15),rgba(236,72,153,0.3),rgba(139,92,246,0.35));filter:blur(50px);animation:coreSpin 14s linear infinite;}
+@keyframes coreSpin{to{transform:rotate(360deg)}}
+.hero-mesh{position:absolute;inset:0;background:
+  radial-gradient(ellipse 60% 50% at 75% 20%, rgba(59,130,246,0.18), transparent 60%),
+  radial-gradient(ellipse 50% 40% at 20% 70%, rgba(139,92,246,0.16), transparent 60%),
+  radial-gradient(ellipse 40% 30% at 50% 100%, rgba(236,72,153,0.10), transparent 60%);
+  pointer-events:none;}
+
+/* seamless section blending */
+.section-connector{position:relative;height:0;}
+.section-connector::after{content:none;}
+
+.intro-scrim{position:relative;}
+.intro-scrim::before{content:'';position:absolute;left:-24px;right:-24px;top:-20px;bottom:-20px;background:radial-gradient(ellipse 100% 100% at 0% 0%,rgba(5,3,8,0.55),transparent 75%);z-index:-1;border-radius:24px;}
+
+
+@media (max-width:768px){
+  .aurora{opacity:0.35;filter:blur(50px);}
+}
+
+/* ===== 3D / cinematic scroll upgrade ===== */
+.perspective-scene{perspective:1400px;perspective-origin:50% 30%;}
+.depth-el{transform-style:preserve-3d;will-change:transform;}
+
+.noise-overlay{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+.light-rays{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.light-rays span{position:absolute;top:-20%;width:2px;height:140%;background:linear-gradient(to bottom,rgba(196,181,253,0.5),transparent 70%);transform-origin:top center;filter:blur(1px);}
+
+.pin-progress-track{position:relative;}
+.pin-progress-track .fill{background:linear-gradient(180deg,var(--violet),var(--cyan));}
+
+.step-glow-active{box-shadow:0 0 0 1px rgba(139,92,246,0.5),0 0 40px rgba(139,92,246,0.35);}
+.step-num-badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;padding:0 6px;border-radius:6px;background:rgba(139,92,246,0.16);border:1px solid rgba(139,92,246,0.35);color:#c4b5fd;font-size:11px;font-weight:800;letter-spacing:0.03em;font-family:inherit;}
+
+.dashboard-3d{transform-style:preserve-3d;}
+
+/* ===== futuristic motion grid hero ===== */
+.hero-grid-wrap{position:absolute;inset:0;overflow:hidden;}
+.hero-grid-floor{position:absolute;left:0;right:0;bottom:0;height:70%;background-image:linear-gradient(rgba(139,92,246,0.16) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,0.16) 1px,transparent 1px);background-size:38px 38px;transform:perspective(600px) rotateX(62deg);transform-origin:bottom center;mask-image:linear-gradient(to top,black 20%,transparent 92%);-webkit-mask-image:linear-gradient(to top,black 20%,transparent 92%);animation:heroFloorMove 5s linear infinite;}
+@keyframes heroFloorMove{0%{background-position:0 0,0 0}100%{background-position:0 60px,60px 0}}
+.hero-grid-ceiling{position:absolute;left:0;right:0;top:0;height:45%;background-image:linear-gradient(rgba(59,130,246,0.09) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.09) 1px,transparent 1px);background-size:38px 38px;transform:perspective(600px) rotateX(-62deg);transform-origin:top center;mask-image:linear-gradient(to bottom,black 10%,transparent 92%);-webkit-mask-image:linear-gradient(to bottom,black 10%,transparent 92%);animation:heroCeilMove 6s linear infinite;}
+@keyframes heroCeilMove{0%{background-position:0 0,0 0}100%{background-position:0 -60px,60px 0}}
+.hero-node{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px 3px rgba(34,211,238,0.7);animation:nodePulse 2.6s ease-in-out infinite;}
+@keyframes nodePulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:1;transform:scale(1.6)}}
+.hero-vignette{position:absolute;inset:0;background:radial-gradient(ellipse 75% 65% at 50% 40%,rgba(5,3,8,.32) 0%,transparent 45%),radial-gradient(ellipse 70% 60% at 50% 45%,transparent 35%,rgba(5,3,8,.72) 100%);pointer-events:none;}
+.hud-corner{position:absolute;width:16px;height:16px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan);}
+
+/* ===== sticky gradient section headings ===== */
+
+
+/* ===== section-to-section 3D flow ===== */
+main{perspective:1600px;}
+main > section{transform-style:preserve-3d;will-change:transform,opacity;position:relative;}
+.section-bg-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+main > section > .relative,
+main > section > .absolute.relative{position:relative;z-index:1;}
+
+</style>
+</head>
+<body class="antialiased">
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="spotlight" id="spotlight"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="noise-overlay"></div>
+<div class="aurora-field" id="auroraField"></div>
+<div class="cursor-aurora" id="cursorAurora">
+  <span class="c-blob" data-depth="0.03" data-scroll="0.02" style="width:900px;height:900px;top:-10%;left:-8%;background:radial-gradient(circle,rgba(76,20,145,.32),transparent 70%);filter:blur(260px);"></span>
+  <span class="c-blob" data-depth="-0.04" data-scroll="0.04" style="width:800px;height:800px;top:15%;right:-10%;background:radial-gradient(circle,rgba(120,15,95,.28),transparent 70%);filter:blur(280px);"></span>
+  <span class="c-blob" data-depth="0.05" data-scroll="-0.03" style="width:700px;height:700px;bottom:5%;left:20%;background:radial-gradient(circle,rgba(90,25,160,.28),transparent 70%);filter:blur(240px);"></span>
+  <span class="c-blob" data-depth="-0.02" data-scroll="0.05" style="width:600px;height:600px;bottom:-10%;right:15%;background:radial-gradient(circle,rgba(130,20,100,.24),transparent 70%);filter:blur(220px);"></span>
+</div>
+<div class="page-vignette"></div>
+
+<!-- Neural network canvas background (global, subtle) -->
+<canvas id="neuralCanvas" class="fixed inset-0 -z-10 opacity-40"></canvas>
+
+<!-- ============ HEADER ============ -->
+<header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-500">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between h-20">
+    <a href="#" class="flex items-center gap-2 group">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHYAAAA2CAYAAAAS/219AAAaaklEQVR4nO2c93dd15XfP/vce19FBwiCJNgJVlEQKVGiZZsqI8vyxGNNJmUmziQr48kvWWtW/oX8mJU/IL8kK21msrLGJeMZW/aSHKtZViMpUiIpdoIkQBIg6kN55Zaz88O9r6ARYIEcO9ok1rvlvHPPPd/dzz5PVJW1JFWIfCUoQ2lKdXZCmR1XinNKGEIQKiqKSQmpvJBtFtq7heY2I5kceCnBmDUd4u8kuWvVsSpUCkrhlurkoGXqljIzbpktKLPTSqlsCSLBt4o1ICnFzQlek9DcJTS1G23vFjp7DF3dhs4uEc+TtRru7xzJWkhsWIKRT63ePR8xfsMyPaLMFSyVECID1mjyufi8ek1dJd0kNLUbOnqE3i0OfXtcenrMl+iugh4psDaAwoDVW+9b7nxqmRqOqPhgBSQNkoWmjUKuU8h2CG4WjCdYoFKxlMowNWmZmLQUppVAwVfFSUOmWdi4xWHfPpeDj7mSy36J773okaniyqQyetrqzbcjRs5a/IpiPch1CU2bhLbthpaNQnOPkGkVsq0iXlowDigQVBS/jM4ULNMFy9hdy9iYMjwSMTahFKaUiemAoTsR41NWD+xz2bTBiOt8CfBS9EgktjSiev21iOHjEVM3lQgwTdDVb+h+3NC+3dDUI5JrF2SVjlClrExPqY6PW27ciLh8JeTGLUskSqZJ2LrN4ZnDHo/tcb8Edwl6aGDLY6rXfhAx+MuI0oyiLmQ3Ctu+5dD9uKFpg5FUDnjAubcW5maVO3ci/eR0wNkLIbMVBRc29RpePpbmsT5PHOehXuN3jh5KFVcmlMGfWIbeiPBnwc1B5xOGTS84bDzqiJt5+AEaA80tQnOLK+0dRtvaDcc/CxgtRNy4FfH6ez6uK7p3uyPOl5JboweW2MqEcvOHkQ69YSlOWEgLva8YNr/k0L7XiKyRBM3MKJ9+Hui7H1cYGlXUKLu2u7z81TQHdjhivnSagQeUWBsoo+9GOvRaRGUaMLD12w7bXnXIb5A1AxWguVl4st+T5mbRv/tlhdvjlks3Q8SFjraMbupavdg28rT8jvHDAwE7e1n1zs8swRSYtNDeL+z4Rw65ni9merIZoX+/J9NzVl/7lc/4jHJ5MOSDMwHfftaQSS8ehlWYrShFX3WmbCmHMF2ygKCq5NJC1hOa00IuJdKSEX6bnbL7BjYqKXdei5i9oghCbouw808cst1fPM8fOpCS0Smrv/zYpxzCx+d9+rY42r+znqKyCrenIh0Yi7g5GTE6Z5mYs5QDmK1YiP+T9oS0I7TlhM680W2dDpvaHPq6HUm7v30A3zewUydVx95VbCCoUbb+kUvHQSOrDWMeJTXlhK8dTnPxZsSV2yFjU3D1dkj/Tg+AyVnLx9cCPXMr5OZUyGTZMhtAJVAiG8fPqoDGDKAKjlGyKUN71tDZJOzvcfX53Wl2rHPkt8l83xewtqzc/pHFHwc1SudThp7njZjUWg1vZeruNPLS0bTefd2yrddhz2aPsq98Phjq8as+pwZDRouWAMV4kE8b2rJCPmXIp8FzhJKvBBFMFZWSr8xUlBsTEQNjyrlbIZdGIp7bndKv7PCkLWf4bQD4voCd/ky1cNoC4LUK2/7Ewc2tybjui/p3ezIyaXXfdoe2ZiO//tzXt8/5XLkb4gNuStja5bC5y2FTu0NHTmjNGHIpcB2hHCpRBJNFZaqkDE6GDIxFXBwOmSkr713xuT5uuT4e6Tf3p9m5zpEHNTxKHNJrw5nU7lXvrkzVPpZrvWpgbaCMv2OxZUCU9n6HtoP/b/iSKQ+eO5ySUsXqGycqevJqwO1ChDVCWx6OHUizb5PDhjaH1qyRXEpwlzAdkYVyqBSKrt4pRFy+G/HG5z4XhgMGJ0P+/lPLyLTlz57N6vZVet+NQErDtfhT5rVsDDyXAq5+Xm0rte/UmSU+XjWwwTg6ez7+qkkLnUcFZwnv8zdFkVXeOuXzzqc+M77FSwl7e12O7vE4stOTlqzBWcEPcAzkU0I+5UhPq8Njm5Tedkd/+pnh5M2A6bLy9sUKUaT8m+fzurHNLGt3dYnjKjA2OaqDrgskmeTq0p03AlhvKbVryn0AWx5SKsPxcXqd0LzbPHCa8FFTECrvfOLr+2cCimXF9YTDOz1e7E+xb7MnS0nnSmQE0q7w7M6UdDUZ7W13+NnZCmMzypsXfZozhn9+NKub2+dDu1DKYiDn39UanNAodY1A6oLPhZI6X51XmaOu1lcFrCqUB5VgSkEh3Q3ZLyhmXQ19dCbQX53ymZ5TEOXI7jSvHEmzfb0jK0npSmQE9qx3pT1nNJcSvn+izMSc5fVzFdY1G777TIZsQwHAfKmbb0s1AVEXSKNdICFxH7KE3MgiOZaGPhufvTqJtVC+DUSgouQ2GtzmVX1zTUmB0Qmrb5/wmZy2iAMHtnl852ia3kcYnojA+hYjr/anGZ62+tpnFWYqys/OVnh6u6cHNy0OdKuSG0Sxlz00GemdacvdmYgwrEuxKtQlWEDrqrmKUuMxGmuS9S3Czm6XnhYjTRkwIrVeDLI6YEXApISmfYZIlJYDhgdJG6oFGynOIypxCUPl1PmA4bE4g7SuTfjW02m2dK9NyqijyfCH/Wku3404MxRwcyLif5+qsH+DW7PfjdI6VVI+Hgj0k8GAyyMho7PK+JwljOJVK4gBrqY2bTWeTq5ZVVQTsBVUFVTwHOjIC5s7HA72uvqVHS6Ht3rSlK5rhdVJrED7s0JuT4xmbuf9T0plVrl50mpx2rLlkEN778PL08yccvp8gB8orgtP7k2xZ8vapYkE2L3elX/6ZFov3AnxQ+XNCxX+6FBaD25ypeoCKTA8bfV/fVzig2sBV0ctMxWLat2eWquJ1EoMIPUkSeNfDK4m54KqRRUGJ4RTNyM+uBrw60suf/yM1e8+k5aqur43sArWB1tRJBW/WFhWCp/BzGVVNw/pHiHdiRgvLnNZjiauWz3zk4DirCUMlUM9KcxD1m+kPeFof4pD+xXjwv4dHukVtIHVOBkBcXLiftnLdeBYX0r+7YuqQRQDkk1B1SpalIk51f/5UZkfnixTKCs20ctVG6iqYOqOlSSSiiTiaqWujhOqWtyqhVVREOHutGVsJmB4OiLtoq8eSotr7qGKo4JSvooWrypz15TKmFIeh9BXwlAhA5ITUush1yua2SS07THkN4o46cX9FSdgdlQpV2BySIkCxTykcOVzwnNHUve1mnNtLNKztwNU4cCGFH3d959syKeFf/Z0ZpE3DHEs/M4ln598VmG6AiBII6gJYNpwXu0hPhfUkBSKaa2hKqiNwcRCrKEVFYgUzt6O+PevFdnYZvSZHSlZBKxaKF9WLfwfy+xZpTQEpRElVMWKEBlFnbiSMDIWeyEug3E7oaXP0P6Y0W3fNLJUjKvxeyYq5f4m81FQpPD2JZ93r/iowsiMsqUjS+YhbP5CD3iqqPqjT8pMzEWxdEkMiApoAwfVw6D515B4tUlFERXUNjxFEg/YNHhVUu1M+PxOxF9/UKGvx9V5wGoIxeOqY39jmT1p8edixjFpyG0yZHYKpgUkA2EF5u5a5oaV4qRSuaXM3Y0Yv2TpfMzTth3LyEEt8/7Fk1Xl5qRldDa2d4OTFj+EjPfgfS7M+Jy4EfL5cESkUgNPJZY+JbaVYhJQNVa5MbPHfWgintLA/DXHqcoENq4dU6vxpyoigorwzqWAa6NRXRVrCMUPVcf+q2XmpBJZwV0H2YNCZh/kdhvSm8HJC8aDyIfKuKE4YpkeUCYuWWaGFXFBo8UToNUR/gbJMUL/JpfZisVa6O91V7TJK9HCRMIvzlcIosSJkoZ7ybEQAx3bWY3tqxADCTGoIrHNtTETVO0uJrHHUu9fjKBREhmLcKdguTHeAGzpuOr4f7IUTylqIbNbaPsDIf+UkNkm4rYsfqnsJqHVOnRNK13XjRZuWJy0kF8ueSEJf/+GUhuOwLG+FDu6HKzClg6H9EM6cI0Sq8CngwGIxI6UaA2oGGRJbCOJWlVyKeHgRpfNrQ6RwsWxkHMjETZM7Ki19UBWDaqKZ4Tf60sRRvDGBT9W18mclgJlaMrGwIYjqlN/bSmdiOOkzC7o/gtD/kkRt5V7AiEGUm1CV79Ia58gRliqiG1htuR+SJMXU22wR4ltkUXtGu4vQeuajHTlzT3b1Ppj8avXVWZdBYrUnaHxWU1MntakswZ+VWqTz3zK8L2nMhzb4dHdbFCFgQnLX54q8YtLAYFN0oS1OFdRq6Rc4U+PZCj5yhsXg1gdE9+zxKtUroZQfFspfQRE4HRD578QWn/vPn1FAS+//FfmOxmrU8lRqBSmVEdGLIWCZXpWiQQcF5qaDV2dwroOI63N8XOHRq0OjVl6Og1bu404S8Qyk0XLqaFQ/VB5eqsnHfnFOcfQKremrI5MWza3O2xojTua85Ub45FeHokYnraIKM1Zw7G+FOtbjShxTXWVETFScymqXiymzgSHN3n8qyNZ/Mjy/s2QrAvPb0+JJaPHh0LuziXtE66QpF8xsKFVmCtTs9FInXkiC66dVuZ+rtgZEBeajgktL6/lUrKyGlwrZeXK+UgvXwwZumOZmbPMlCyhAeNBJi+0dRg29Dh6aL9Lb48jv/rU58yNkI3dhj99MUtH8/zXUFUujET6/ZNlKoHFEdFv7FscLk0WVX94ssyV0ZAnNqf4s2czTM5ZfetSyInrPldGIsbmLCKQSwlBCN89mqkBFmsSSVZxYlAx9XShFci6wgu7PLryIv/h3Yr+9IJP2gXHiB7d7MljPY6+ec1WZ6zmLMVpwKq60tgpSzxuqR2DG1xCy58mHlYOWr8luK0PhdySNM+pXwXbnDkR6In3Q0bGIsohRKKk80KuSVBRxgrKaCHkxkjErbGIZ/pTeuVWxK2xkELZMFOy2tG8kEGF4emIwYkQq3BtLAQWl39MlywfX/e5XVAqoc8/OJjW75+o8N6VgGLF0tNqWN/icG3cMlWqwVl7N0mySaJxTFrTUKK111/fbHh6s8ftaas/OFPm9mzMBn9zrsyzWz2+sz/NW9f92PzYRsnU2PmqPs5IYhISJ0wAFLf8PtgC4IC3Wcg+LvdrAldFtYzLCmQtnDsZ6EdvBYyMWvBgy1aHzTsMnV0OmVxiywqWobsRlwcjLg6EFEpKoWxrBiyyy/Rfy/LEKncpiiyESRK3HCjvXPL5xecVtnQ4PHc4y451Dp6BoSnLrG/5el+qAdpYUrWeZqqHN0nYA/D4Bo8d7Y785emyjiTSj8Lp4ZCLY6G+vCvFxhaHoeko9pJrwEoNvOSB8X3RWjtVcCufxGiLCLnDcZy6liRyb+dpfNjqr37uMzZicdNC3wGHw0c9erc6km+w4VEUr+xsuRrw1gmfobsR6tRf9mGpmkwvlJTXz1XYv8HhnzyZ4YnNKanGvYe3xovmWgWTemYp9optNetQG1LsUMHv70lRCq3++Hw5DluI+5osWd67GXBogyuv7kvrf/y4lDBJAmiibiXhhHmpx6oyFMH4FxM7oErm8bUzrTGzSbJMtYykhMq54wHjw7Fa6tvncOylFH173XmgAjgO9KwzcrQ/Ja98NY1rEklczVikcZrvPd6ZshJGyh8/leGpbXVQdV7LhnXRWuya2Duk7tUn0rRvnctXtnry4WDItclonttRiZR3b/hMV1S/szdNW8bUVXCjyq8lo6QmyckFQDHRRH2ivZ4vKMBcBoDpCdWr50IUId9sOPSMx8bNjtzrpwryWeHIY57s3+HWsmsrO2da91yXb4EQ7x06uiPF473zKzEWz1QD1CI1zSQoIvXcn+MI//JQhpQDbw/4+GHcUzWUU+Dc3YjPRyP6Oh15epOLaLzAECefhMZ4RTVZFqiZuVhlGzF17lxlFPLAtJKNnbhrKYzFTLduvWHTltUl6NOe8LUnUnEWaRXtF0rbvcbblBaObF28alR3marqUObf1bos13Wksr3D4Rt9Ka5PRnrqVuzE0chkKhTKyo/PV2hJCy9s98i4SaZKQJJlvIX54+rjq7eM5OuDCSfXDlltmIrl0JqZUiql2Lp19Qj55tVrkC09Du3NZnXMqSsnJ6qzlU8LG9vMQthq51V7Wns35icx4oP43Y3A89s9OnNGTt0OGSw0LANoIuHJNL1+pcLonNWnez0686bhiTKv70YtTOIViwjG21ZPNvtX1g5YSf4tN/OqMFfQpIJAaG0zmPuo0sikRDpaDbpaiV3pVZOEgudAZkGoO/8tpMay1WRErbU2SLNCR9bw1a0egVV+esGnHCROskoSksZYiMYrTz88V6Gv05FDPW6s0rU+9kYHVKvnWtchJvOk1Jya4nGN64bXgGIBkLqxX4JsVDcJ3n3uLhCJqyhkFbxZB+bejQUwyw12UVupOsCxFIvMu64q7O92ObDe5YMbgZ4cCkhKJBKBjpfoakBb4W/PVaiEqt/Zk8at5S0b9UVi3rTBzFVVcfqrILl4AOVLSvnztVmCqRr45eJZAdJZqTly5fL9DSOKoFTRur9wr5GsiFXVLspy+mVeF3VNWPdT6hOtcSyLcGyHR3Na5H+cKOP71NSuqFaTSIjWARyYjDh5O+LYdo/961yqbreozGOceSojuWZSewVvR8zDdhpm3lBscaUXfzCqqcClZksg2yRxUZjA5JgSRasHt+SrThRsPSd7r1HMc2yWpljKlu9pWcAlUYnVyU/UZGfe8NLuFBdHQz0xGCZtqP1prbYpZgRVmC0r7w0EtKRF/uGBNAZJ1HXcTqqS2sAMsf8gGKcDyb8gSEYgFGbfscy+v0ZSK/MN/0Jq64odJlUYuWOZGF1tZArX70QUZnS+jVt2ICup4vr65lJ9VZMXSVfzHMOqqqwtqicP+8Zuj55mI29eDihWElAttU+xjZ+KWIhC+PhmwOic6st9Huub4mU7SareFBAriX4R6kG0YiQD+VeEzIGYE/xBYeyvLIVfqtrKo8W3qp6Wm/jO9Ubauw2CMjFquXg2WtXa/N1Jq78+HRDahY7N0lTX1CskKGDJ59fi5dp5XS16ToMuSL6cTwvf3p/i+oTV9wcCIhvnkUUFqdpVm4BkJa6QSHLEl0ZCPrgR0JUTDm9wERsvX5YCpRwyz2urRUGalJ+mdiFt/1q0/O8Ef1IpnoawFBFOGW19EXFaZNk6YlXQCPwp1bunLG5eWH9EZKna4ZUkKdss7H7C5cZARFBRTh8P6VxvdPd+J16CW9CBKswWLW9+5HP5ZpjUCs33GJcedL1+fmmKoVO1S4ZF1c0Ui/fMKK0Zw+hsFEuTChZBrfKTsxWmS8qlkRBJqhBrQ0i4scqUVe9XVJkuKv/lwzIfDhiGJi1ihSBQ/vP7ZcIoBl+t1guUVWjKVKsUXcg/J9Lx50Ynf2QpDSqlC8rIf7cUB0TzTwjpXsFpAkmB8ZAoQG0l/uGumUFl4rwyei7CyUPzFk+bexdPSTW/uZxzIwL7Drty9XykVy6GjA5b3nq9Qqmc0o29hpZWI56X7IqrKONTqmcuB3x01gcE14XI2hUTISuvB9cV9dISW5fQemY4fre+bsPoTEg1UyQoxQp8/2SlzkrVTm0yJxaSqrX59xPbefxGwPHryWULQQR//5mPrTlc9ZAn5Qi9baZeGiMetP1jEdNqdPLnlumPoHxTKf+tUvhE8DaC0ylIRjFZ0aACQUkpjilzd5WZYSVCcVvjeqhFU1U1+Cs4N81twrPf8AhVuXY14taQ5d03fbp7DZ1dRtNZIbDKTFG5PRYxMBwRRPDUPpfzQyGjs7LK5MNKTVZijoUCF3vKL+1L8dFAbBbihvE6aSygCRMkDlDdaaJW8yTJd2rPqTlJJO0TTaCK2PizPhhhXYthe5czv67YtEDLKyLeVqPpfcrkW5byMBQvWew1QTMW9cAmUhNqvNPNSrxbvKXPsPE5Q26J36MwriCOoIHipgRzj10Ym3c68vVvpjT1ns+5syGjdy1jUxYnA+IJEYpvoRhasnnDC0dcntibYnjaMjpjccwyPwwi4Jk68LnU0klox8S2UkTwXCHtzH+fGgDVTqlL71d3euxa53B+OEzA0noYYhucLq2HO7VOGx5QFdpatWIDgHWmoGabE4Gnf7PL7h53ccG4yUP+KZH0LiGzF527CMUBKI9B6MeARjaWcDcLuWZIbxCadxladxs69htxs4snq32LofcJh9kpS+9BB+ceJZ/Gga27HEnnUtq1wTA4GDE+pVTCuDTGOEIuI+xa59C3w+XQfleyacMTuzxVga0bHDqaFleBCLCt06G/10UQntyydCVbR97IsztTev5OyLM7PfILaqRrtnABHoKwrtnI7x9M6a2piJkytSWnuhpO2qrMW45SbegraVx13kRBrdTuNUpwPXaF9S2G7309Q1de5N4/4BVBMAWVW6r+uBLMxj8qHfkgacFpUtxWIdMN+V4j5h5g2Qgmblr1i0rnVkfSTcu3baRKWRkZjnRiUimW4zVLMdDUZOjsENZ3OeIlzx0vWIYnrXa1Gta3L13eU/SVgbFQEWF3tyPeEpJtFYamIh0pWLavc+jKL+6r7kAl32mQ48HJSP/qwxI/PlVhtpLsuyFWm7Zab6yxd1vFNkoOaj5Qoo6t2poJVgRrYwayqlhbj2N72w1/fizDX7yYk7TL6n+ZTS2oHwOkEYgDJkW8/2Z1WbeHojCMs0tVO+15v9lfHm8EVmjc3BybqMGJSF/7rMx/e79M0Y9BiDdfmZoqrW3CEomTMSJJpaHUkyMa72CoSujCjVsABzY5fO9rGV49nKIr7yTr8WuTi/j/gpaaucZrU0XLDz6p6OmbAVdGI4q+Uglir7Zqeq1t2GmXJPKjKogAiY21yQWL4Bkl5QjNWeFgr8e3+z1e3OdJPlXLWH8J7MOSzjuq57qr0lwKlGujkV4djRifU2ZKtp5YoKp6EztcvVaNdqrxbIMEK0I+BS1ZoafVYW+Pw/Z1RjxTfWpMXwL7CGgpR6rxHsQ720sBVELVqHELTG21rTHAqjtKShzfV/fuKJBxIeWK5NP1baALs2H/FyfGT+kcBbONAAAAAElFTkSuQmCC" alt="ClairAI" style="height:34px;width:auto;display:block;" />
+    </a>
+    <nav class="hidden lg:flex items-center gap-9 text-[14px] text-white/80 font-medium">
+      <a href="#platform" class="nav-link">Platform</a>
+      <a href="#copilot" class="nav-link">AI Copilot</a>
+      <a href="#architecture" class="nav-link">Architecture</a>
+      <a href="#compare" class="nav-link">Compare</a>
+      <a href="#customers" class="nav-link">Customers</a>
+      <a href="#resources" class="nav-link">Resources</a>
+      <a href="#pricing" class="nav-link">Pricing</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+    </nav>
+    <div class="hidden md:flex items-center gap-3">
+      <button class="magnetic text-sm font-medium text-white/85 px-4 py-2.5 rounded-full border border-white/15 hover:border-white/30 hover:bg-white/5 transition-colors duration-75 flex items-center gap-2">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Watch Demo
+      </button>
+      <button class="magnetic btn-primary ripple text-sm font-semibold px-5 py-2.5 rounded-full text-white shadow-[0_0_25px_rgba(139,92,246,0.4)]">Schedule Demo</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden perspective-scene" id="hero">
+<div class="glow-mesh blend-bottom"><span class="blob" style="width:900px;height:900px;top:-15%;left:-10%;background:radial-gradient(circle,rgba(139,92,246,0.28),transparent 70%);filter:blur(220px);animation:meshDrift1 30s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:700px;height:700px;top:-10%;right:-8%;background:radial-gradient(circle,rgba(59,130,246,0.22),transparent 70%);filter:blur(200px);animation:meshDrift2 34s ease-in-out infinite;animation-delay:2s;"></span><span class="blob" style="width:600px;height:600px;left:35%;bottom:-15%;background:radial-gradient(circle,rgba(236,72,153,0.18),transparent 70%);filter:blur(180px);animation:meshDrift3 28s ease-in-out infinite;animation-delay:4s;"></span></div>
+
+  <div class="hero-grid-wrap" id="heroGrid">
+    <canvas id="heroCircuitCanvas" class="absolute inset-0"></canvas>
+    <canvas id="starsCanvas" class="absolute inset-0"></canvas>
+    <div class="hero-node" style="left:12%;top:22%;animation-delay:.2s;"></div>
+    <div class="hero-node" style="left:82%;top:16%;animation-delay:.9s;"></div>
+    <div class="hero-node" style="left:70%;top:60%;animation-delay:1.4s;"></div>
+    <div class="hero-node" style="left:22%;top:68%;animation-delay:.6s;"></div>
+    <div class="hero-node" style="left:48%;top:12%;animation-delay:1.8s;"></div>
+    <div class="hero-vignette"></div>
+  </div>
+  <div class="section-connector absolute inset-x-0 bottom-0"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-2 gap-16 items-center w-full depth-el" id="heroInner">
+    <div class="intro-scrim">
+      <div class="hero-item opacity-0 mb-6 inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 text-[13px] text-white/80">
+        <span class="w-1.5 h-1.5 rounded-full bg-violet-400 pulse-ring"></span>
+        AI-native operational intelligence
+      </div>
+      <h1 class="hero-headline text-[44px] sm:text-[48px] lg:text-[52px] leading-[1.05] font-extrabold display tracking-tight mb-6">
+        <span class="word">Platform</span> <span class="word">Reliability</span>
+        <span class="word grad-text">Intelligence</span> <span class="word">for</span>
+        <span class="word">distributed</span> <span class="word">enterprise</span> <span class="word">systems.</span>
+      </h1>
+      <p class="hero-item opacity-0 text-white/60 text-lg leading-relaxed max-w-xl mb-9">
+        Monitor distributed pipelines, detect failures faster, perform AI-powered root cause analysis, and resolve incidents through conversational operational intelligence.
+      </p>
+      <div class="hero-item opacity-0 flex flex-wrap gap-4 mb-8">
+        <button class="magnetic btn-primary ripple px-7 py-3.5 rounded-full text-white font-semibold shadow-[0_0_35px_rgba(139,92,246,0.45)]">Schedule Demo</button>
+        <button class="magnetic px-7 py-3.5 rounded-full font-semibold border border-white/15 hover:bg-white/5 flex items-center gap-2 transition-colors duration-75">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Watch Demo
+        </button>
+      </div>
+      <div class="hero-item opacity-0 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-white/50">
+        <span class="flex items-center gap-1.5">✓ AI-Powered RCA</span>
+        <span class="flex items-center gap-1.5">✓ Distributed Pipeline Monitoring</span>
+        <span class="flex items-center gap-1.5">✓ OpenTelemetry Compatible</span>
+        <span class="flex items-center gap-1.5">✓ AWS / Databricks Ready</span>
+      </div>
+    </div>
+
+    <!-- Floating AI dashboard mockup -->
+    <div class="hero-item opacity-0 relative dashboard-3d" id="heroDash">
+      <div class="border-anim glass rounded-2xl p-5 shadow-[0_30px_100px_rgba(0,0,0,0.6)]" id="heroDashCard" style="transform:perspective(1200px) rotateY(-8deg) rotateX(4deg);background:transparent;">
+        <div class="card-item opacity-0 flex items-center justify-between mb-4 text-[12px] text-white/50 mono">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>clairai.copilot</span>
+          <span class="text-emerald-400">live</span>
+        </div>
+        <div class="space-y-3 text-[13px]">
+          <div class="card-item opacity-0 flex gap-2">
+            <span class="text-white/40">👤</span>
+            <p class="text-white/70">Why did the customer analytics pipeline fail?</p>
+          </div>
+          <div class="card-item opacity-0 glass rounded-xl p-4 space-y-2" id="typeTarget">
+            <div class="flex items-center gap-2 text-violet-300 font-semibold text-[12px]"><span class="w-4 h-4 rounded bg-gradient-to-br from-violet-500 to-blue-500 inline-block"></span>ClairAI</div>
+            <p class="text-white/80"><span class="text-blue-300 font-medium">Root cause:</span> <span class="type-text">AWS Glue job timeout triggered downstream Databricks workflow failure.</span><span class="blink">▌</span></p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="text-[11px] px-2 py-1 rounded-md bg-white/5 border border-white/10">Customer Dashboard</span>
+              <span class="text-[11px] px-2 py-1 rounded-md bg-white/5 border border-white/10">Revenue Reports</span>
+              <span class="text-[11px] px-2 py-1 rounded-md bg-white/5 border border-white/10">ML Recommendations</span>
+            </div>
+            <p class="text-emerald-300/90 text-[12px] pt-1">Recommended: Scale Glue worker capacity and rerun failed dependency jobs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/40 text-[11px] tracking-wide">
+    <span>SCROLL</span>
+    <div class="w-[1px] h-10 bg-gradient-to-b from-white/40 to-transparent scroll-indicator"></div>
+  </div>
+</section>
+
+<!-- ============ RELIABILITY GAP ============ -->
+<section class="relative pt-8 pb-20 overflow-hidden -mt-1" id="platform" data-motion="left">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:700px;height:700px;top:10%;left:-10%;background:radial-gradient(circle,rgba(59,130,246,0.2),transparent 70%);filter:blur(220px);animation:meshDrift2 32s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:800px;height:800px;left:30%;bottom:-20%;background:radial-gradient(circle,rgba(139,92,246,0.22),transparent 70%);filter:blur(240px);animation:meshDrift1 36s ease-in-out infinite;animation-delay:3s;"></span><span class="blob" style="width:600px;height:600px;top:0%;right:-10%;background:radial-gradient(circle,rgba(34,211,238,0.16),transparent 70%);filter:blur(200px);animation:meshDrift3 30s ease-in-out infinite;animation-delay:1s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="gapCanvas"></canvas>
+  <div class="relative max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="reveal-up opacity-0 max-w-2xl mx-auto text-center mb-16 intro-scrim">
+      <span class="section-eyebrow mb-4">The Reliability Gap</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5">Modern data platforms are <span class="grad-text">increasingly fragile.</span></h2>
+      <p class="text-white/55 text-lg leading-relaxed">Enterprises run thousands of interconnected pipelines, APIs, and AI workflows. Traditional observability generates alerts — but rarely operational intelligence.</p>
+    </div>
+    <div class="max-w-5xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="gap-card reveal-up opacity-0 border-anim glass rounded-2xl p-6 group cursor-pointer">
+        <div class="gap-counter text-2xl sm:text-3xl font-extrabold display grad-text leading-none text-center mb-4" data-target="8" data-prefix="4–" data-suffix="h">4–0h</div>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 shrink-0 rounded-lg glass flex items-center justify-center text-cyan-300 text-lg group-hover:scale-110 transition-transform">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <p class="text-white/50 text-sm">Average MTTR</p>
+        </div>
+      </div>
+      <div class="gap-card reveal-up opacity-0 border-anim glass rounded-2xl p-6 group cursor-pointer">
+        <div class="gap-counter text-2xl sm:text-3xl font-extrabold display grad-text leading-none text-center mb-4" data-target="1000" data-suffix="+" data-comma="true">0+</div>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 shrink-0 rounded-lg glass flex items-center justify-center text-cyan-300 text-lg group-hover:scale-110 transition-transform">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <p class="text-white/50 text-sm">Alerts per week</p>
+        </div>
+      </div>
+      <div class="gap-card reveal-up opacity-0 border-anim glass rounded-2xl p-6 group cursor-pointer">
+        <div class="gap-counter text-2xl sm:text-3xl font-extrabold display grad-text leading-none text-center mb-4" data-target="30" data-suffix="%">0%</div>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 shrink-0 rounded-lg glass flex items-center justify-center text-cyan-300 text-lg group-hover:scale-110 transition-transform">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <p class="text-white/50 text-sm">Engineering time lost</p>
+        </div>
+      </div>
+      <div class="gap-card reveal-up opacity-0 border-anim glass rounded-2xl p-6 group cursor-pointer">
+        <div class="gap-counter text-2xl sm:text-3xl font-extrabold display grad-text leading-none text-center mb-4" data-target="85" data-suffix="%">0%</div>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 shrink-0 rounded-lg glass flex items-center justify-center text-cyan-300 text-lg group-hover:scale-110 transition-transform">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <p class="text-white/50 text-sm">Visibility gaps</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW CLAIRAI WORKS ============ -->
+<section class="relative overflow-hidden" id="how-it-works">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:900px;height:900px;top:-10%;left:20%;background:radial-gradient(circle,rgba(168,85,247,0.2),transparent 70%);filter:blur(260px);animation:meshDrift1 34s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:700px;height:700px;right:-10%;bottom:-15%;background:radial-gradient(circle,rgba(34,211,238,0.18),transparent 70%);filter:blur(220px);animation:meshDrift3 30s ease-in-out infinite;animation-delay:2s;"></span><span class="blob" style="width:600px;height:600px;top:30%;right:10%;background:radial-gradient(circle,rgba(236,72,153,0.15),transparent 70%);filter:blur(200px);animation:meshDrift2 38s ease-in-out infinite;animation-delay:5s;"></span></div>
+
+  <div class="relative py-20 overflow-hidden">
+    <canvas class="section-bg-canvas" id="howCanvas"></canvas>
+    <div class="relative max-w-6xl mx-auto px-6 lg:px-10 w-full">
+      <div class="max-w-2xl mx-auto text-center mb-16 intro-scrim">
+        <span class="section-eyebrow mb-4">How ClairAI Works</span>
+        <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5"><span class="grad-text">AI-driven</span> reliability operations.</h2>
+        <p class="text-white/60 text-lg">A continuous loop: detect, investigate, resolve, prevent. Scroll to move through it.</p>
+      </div>
+
+      <div class="pin-progress-track absolute left-1/2 -translate-x-1/2 top-52 bottom-10 w-[2px] bg-white/10 rounded-full hidden lg:block">
+        <div class="fill w-full rounded-full" id="howFill" style="height:0%"></div>
+      </div>
+
+      <div class="space-y-8 lg:space-y-4" id="howStepList">
+        <div class="how-step2 relative grid lg:grid-cols-2 gap-6 items-center transition-all duration-500" data-step="0">
+          <div class="relative order-2 lg:order-1 flex justify-end lg:pr-10">
+            <div class="glass border-anim rounded-2xl p-7 relative w-full max-w-sm overflow-hidden">
+              <span class="ghost-num select-none absolute top-3 right-4 text-[64px] font-black display leading-none text-white/[0.09] pointer-events-none">01</span>
+              <div class="relative z-10 mb-3">
+                <h3 class="font-semibold text-lg">Detect</h3>
+              </div>
+              <ul class="relative z-10 text-white/55 text-sm space-y-1.5">
+                <li>• AI-powered real-time failure detection</li>
+                <li>• Predict issues before pipeline impact</li>
+                <li>• Cross-signal anomaly detection across distributed pipelines</li>
+              </ul>
+            </div>
+          </div>
+          <div class="hidden lg:block order-1"></div>
+        </div>
+
+        <div class="how-step2 relative grid lg:grid-cols-2 gap-6 items-center transition-all duration-500" data-step="1">
+          <div class="hidden lg:block"></div>
+          <div class="relative flex justify-start lg:pl-10">
+            <div class="glass border-anim rounded-2xl p-7 relative w-full max-w-sm overflow-hidden">
+              <span class="ghost-num select-none absolute top-3 right-4 text-[64px] font-black display leading-none text-white/[0.09] pointer-events-none">02</span>
+              <div class="relative z-10 mb-3">
+                <h3 class="font-semibold text-lg">Investigate</h3>
+              </div>
+              <ul class="relative z-10 text-white/55 text-sm space-y-1.5">
+                <li>• Correlate signals across distributed systems</li>
+                <li>• Pinpoint exact root cause in minutes</li>
+                <li>• Natural-language queries for RCA</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="how-step2 relative grid lg:grid-cols-2 gap-6 items-center transition-all duration-500" data-step="2">
+          <div class="relative order-2 lg:order-1 flex justify-end lg:pr-10">
+            <div class="glass border-anim rounded-2xl p-7 relative w-full max-w-sm overflow-hidden">
+              <span class="ghost-num select-none absolute top-3 right-4 text-[64px] font-black display leading-none text-white/[0.09] pointer-events-none">03</span>
+              <div class="relative z-10 mb-3">
+                <h3 class="font-semibold text-lg">Resolve</h3>
+              </div>
+              <ul class="relative z-10 text-white/55 text-sm space-y-1.5">
+                <li>• Guided, step-by-step remediation</li>
+                <li>• Auto-generated runbooks from past incidents</li>
+                <li>• Code and workflow automation with Agentic AI</li>
+              </ul>
+            </div>
+          </div>
+          <div class="hidden lg:block order-1"></div>
+        </div>
+
+        <div class="how-step2 relative grid lg:grid-cols-2 gap-6 items-center transition-all duration-500" data-step="3">
+          <div class="hidden lg:block"></div>
+          <div class="relative flex justify-start lg:pl-10">
+            <div class="glass border-anim rounded-2xl p-7 relative w-full max-w-sm overflow-hidden">
+              <span class="ghost-num select-none absolute top-3 right-4 text-[64px] font-black display leading-none text-white/[0.09] pointer-events-none">04</span>
+              <div class="relative z-10 mb-3">
+                <h3 class="font-semibold text-lg">Prevent</h3>
+              </div>
+              <ul class="relative z-10 text-white/55 text-sm space-y-1.5">
+                <li>• AI-driven failure prediction</li>
+                <li>• Recommendations to prevent recurrence</li>
+                <li>• Continuous learning from every incident</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-white/40 text-sm mt-14">A unified intelligence layer across your entire reliability ecosystem.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI COPILOT ============ -->
+<section class="relative py-20 overflow-hidden" id="copilot" data-motion="right">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:800px;height:800px;top:20%;left:30%;background:radial-gradient(circle,rgba(139,92,246,0.24),transparent 70%);filter:blur(240px);animation:meshDrift1 30s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:700px;height:700px;top:-10%;right:-10%;background:radial-gradient(circle,rgba(236,72,153,0.2),transparent 70%);filter:blur(220px);animation:meshDrift2 36s ease-in-out infinite;animation-delay:3s;"></span><span class="blob" style="width:600px;height:600px;left:-5%;bottom:-15%;background:radial-gradient(circle,rgba(59,130,246,0.18),transparent 70%);filter:blur(200px);animation:meshDrift3 32s ease-in-out infinite;animation-delay:1s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="copilotCanvas"></canvas>
+  <div class="absolute inset-0 aurora" style="opacity:0.5"><span class="a2"></span></div>
+  <div class="relative max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-2 gap-16 items-center">
+    <div class="reveal-up opacity-0">
+      <span class="section-eyebrow mb-4">AI Copilot</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5">Conversational AI for <span class="grad-text">root cause analysis.</span></h2>
+      <p class="text-white/55 text-lg mb-8">Ask your platform what went wrong — get answers instantly.</p>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div class="glass rounded-xl px-4 py-3.5 text-sm flex items-center gap-2 border-anim">💬 Natural-language RCA</div>
+        <div class="glass rounded-xl px-4 py-3.5 text-sm flex items-center gap-2 border-anim">🔗 Cross-system correlation</div>
+        <div class="glass rounded-xl px-4 py-3.5 text-sm flex items-center gap-2 border-anim">🔧 AI-guided remediation</div>
+        <div class="glass rounded-xl px-4 py-3.5 text-sm flex items-center gap-2 border-anim">📋 Distributed dependency awareness</div>
+        <div class="glass rounded-xl px-4 py-3.5 text-sm flex items-center gap-2 border-anim">🕒 Historical incident learning</div>
+        <div class="glass rounded-xl px-4 py-3.5 text-sm flex items-center gap-2 border-anim">✨ AI-generated operational insights</div>
+      </div>
+    </div>
+    <div class="reveal-up opacity-0 border-anim glass rounded-2xl p-6 shadow-[0_30px_100px_rgba(0,0,0,0.55)]" id="terminal2">
+      <div class="flex items-center justify-between mb-4 text-[12px] text-white/50 mono">
+        <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>clairai.copilot</span>
+        <span class="text-emerald-400">live</span>
+      </div>
+      <div class="text-[13px] space-y-3">
+        <p class="text-white/70">👤 What caused the pipeline delay?</p>
+        <div class="glass rounded-xl p-4 space-y-2">
+          <div class="text-violet-300 font-semibold text-[12px]">🔷 ClairAI</div>
+          <p class="text-white/80" id="term2type">Detected upstream API latency spike impacting Airflow orchestration.</p>
+          <div class="mono text-[12px] bg-black/40 rounded-lg p-3 border border-white/5 text-emerald-300/90">root_cause<br>API response times ↑ 340% post deployment</div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="text-[11px] px-2 py-1 rounded-md bg-white/5 border border-white/10">Revenue pipeline</span>
+            <span class="text-[11px] px-2 py-1 rounded-md bg-white/5 border border-white/10">Executive dashboard</span>
+            <span class="text-[11px] px-2 py-1 rounded-md bg-white/5 border border-white/10">ML retraining</span>
+          </div>
+          <p class="text-emerald-300/90 text-[12px] pt-1">Suggested: Rollback API deployment and retry downstream DAGs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY CLAIRAI STANDS APART ============ -->
+<section class="relative py-20 overflow-hidden" id="why" data-motion="zoom">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:700px;height:700px;top:-15%;left:10%;background:radial-gradient(circle,rgba(59,130,246,0.2),transparent 70%);filter:blur(220px);animation:meshDrift2 34s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:900px;height:900px;right:-10%;bottom:-20%;background:radial-gradient(circle,rgba(139,92,246,0.22),transparent 70%);filter:blur(260px);animation:meshDrift1 30s ease-in-out infinite;animation-delay:2s;"></span><span class="blob" style="width:500px;height:500px;top:40%;right:20%;background:radial-gradient(circle,rgba(34,211,238,0.15),transparent 70%);filter:blur(180px);animation:meshDrift3 28s ease-in-out infinite;animation-delay:4s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="whyCanvas"></canvas>
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="reveal-up opacity-0 max-w-2xl mx-auto text-center mb-16 intro-scrim">
+      <span class="section-eyebrow mb-4">Why ClairAI Stands Apart</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5">Smarter, faster, <span class="grad-text">cheaper.</span></h2>
+      <p class="text-white/55 text-lg">Purpose-built for distributed platform reliability.</p>
+    </div>
+
+    <div class="reveal-up opacity-0 relative border-anim glass rounded-3xl p-10 lg:p-14 overflow-hidden">
+      <div class="absolute inset-0 aurora opacity-45"><span class="a1"></span><span class="a3"></span></div>
+      <div class="relative grid lg:grid-cols-3 gap-8 items-center">
+        <div class="space-y-8">
+          <div class="why-item flex items-start gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-violet-500/15 flex items-center justify-center text-xl">🔗</div>
+            <div><h4 class="font-semibold mb-1">Auto Pipeline Discovery</h4><p class="text-white/50 text-sm">Auto-discovers AWS pipelines in minutes. Zero-config setup.</p></div>
+          </div>
+          <div class="why-item flex items-start gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-blue-500/15 flex items-center justify-center text-xl">📉</div>
+            <div><h4 class="font-semibold mb-1">Smart Metrics Selection</h4><p class="text-white/50 text-sm">AI selects the most relevant metrics. Reduces Prometheus costs.</p></div>
+          </div>
+          <div class="why-item flex items-start gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-pink-500/15 flex items-center justify-center text-xl">🔔</div>
+            <div><h4 class="font-semibold mb-1">Predictive Alerts</h4><p class="text-white/50 text-sm">AI predicts failures early. Prevents outages before impact.</p></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center py-10">
+          <div class="relative w-56 h-56">
+            <div class="absolute inset-0 rounded-full border border-violet-400/20 animate-[spin_18s_linear_infinite]"></div>
+            <div class="absolute inset-6 rounded-full border border-blue-400/20 animate-[spin_14s_linear_infinite_reverse]"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="w-28 h-28 rounded-2xl glass border-anim flex flex-col items-center justify-center gap-1 pulse-ring shadow-[0_0_50px_rgba(139,92,246,0.35)]">
+                <span class="font-bold display grad-text text-xl tracking-tight">ClairAI</span>
+                <span class="mono text-[9px] uppercase tracking-[0.18em] text-white/40">core</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-8">
+          <div class="why-item flex items-start gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-cyan-500/15 flex items-center justify-center text-xl">⚡</div>
+            <div><h4 class="font-semibold mb-1">60% Faster Detection</h4><p class="text-white/50 text-sm">Root cause identified in minutes. Cross-signal correlation pinpoints failures.</p></div>
+          </div>
+          <div class="why-item flex items-start gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-violet-500/15 flex items-center justify-center text-xl">🧠</div>
+            <div><h4 class="font-semibold mb-1">AI Root Cause Analysis</h4><p class="text-white/50 text-sm">Ask questions in plain English. AI correlates logs, metrics, and traces.</p></div>
+          </div>
+          <div class="why-item flex items-start gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-blue-500/15 flex items-center justify-center text-xl">🛡️</div>
+            <div><h4 class="font-semibold mb-1">Security and Compliance by Design</h4><p class="text-white/50 text-sm">Enterprise-grade security and compliance.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BUSINESS IMPACT ============ -->
+<section class="relative py-20 overflow-hidden" id="impact" data-motion="up">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:800px;height:800px;top:-10%;right:10%;background:radial-gradient(circle,rgba(168,85,247,0.22),transparent 70%);filter:blur(240px);animation:meshDrift1 32s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:600px;height:600px;left:-5%;bottom:-10%;background:radial-gradient(circle,rgba(34,211,238,0.18),transparent 70%);filter:blur(200px);animation:meshDrift3 36s ease-in-out infinite;animation-delay:3s;"></span><span class="blob" style="width:500px;height:500px;top:20%;left:40%;background:radial-gradient(circle,rgba(236,72,153,0.14),transparent 70%);filter:blur(180px);animation:meshDrift2 30s ease-in-out infinite;animation-delay:1s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="impactCanvas"></canvas>
+  <div class="relative max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="reveal-up opacity-0 max-w-2xl mx-auto text-center mb-16 intro-scrim">
+      <span class="section-eyebrow mb-4">Business Impact</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5">Driving measurable <span class="grad-text">operational impact.</span></h2>
+    </div>
+    <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-14 items-center mb-14">
+      <div class="grid grid-cols-2 gap-5">
+        <div class="stat-card reveal-up opacity-0 border-anim glass rounded-2xl p-7 flex flex-col items-center text-center">
+          <svg width="88" height="88" viewBox="0 0 88 88" class="mb-3 ring-draw" data-target="80">
+            <circle cx="44" cy="44" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+            <circle cx="44" cy="44" r="38" fill="none" stroke="url(#ringGrad1)" stroke-width="6" stroke-linecap="round" stroke-dasharray="238.7" stroke-dashoffset="238.7" class="ring-fill" transform="rotate(-90 44 44)"/>
+            <defs><linearGradient id="ringGrad1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs>
+          </svg>
+          <div class="text-2xl font-extrabold display grad-text counter" data-target="80" data-suffix="%">0%</div>
+          <p class="text-white/50 text-xs mt-1">MTTR reduction</p>
+        </div>
+        <div class="stat-card reveal-up opacity-0 border-anim glass rounded-2xl p-7 flex flex-col items-center text-center">
+          <svg width="88" height="88" viewBox="0 0 88 88" class="mb-3 ring-draw" data-target="60">
+            <circle cx="44" cy="44" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+            <circle cx="44" cy="44" r="38" fill="none" stroke="url(#ringGrad2)" stroke-width="6" stroke-linecap="round" stroke-dasharray="238.7" stroke-dashoffset="238.7" class="ring-fill" transform="rotate(-90 44 44)"/>
+            <defs><linearGradient id="ringGrad2"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs>
+          </svg>
+          <div class="text-2xl font-extrabold display grad-text counter" data-target="60" data-suffix="%">0%</div>
+          <p class="text-white/50 text-xs mt-1">Fewer escalations</p>
+        </div>
+        <div class="stat-card reveal-up opacity-0 border-anim glass rounded-2xl p-7 flex flex-col items-center text-center">
+          <svg width="88" height="88" viewBox="0 0 88 88" class="mb-3 ring-draw" data-target="40">
+            <circle cx="44" cy="44" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+            <circle cx="44" cy="44" r="38" fill="none" stroke="url(#ringGrad3)" stroke-width="6" stroke-linecap="round" stroke-dasharray="238.7" stroke-dashoffset="238.7" class="ring-fill" transform="rotate(-90 44 44)"/>
+            <defs><linearGradient id="ringGrad3"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+          </svg>
+          <div class="text-2xl font-extrabold display grad-text counter" data-target="40" data-suffix="%+">0%</div>
+          <p class="text-white/50 text-xs mt-1">Engineering productivity</p>
+        </div>
+        <div class="stat-card reveal-up opacity-0 border-anim glass rounded-2xl p-7 flex flex-col items-center justify-center text-center">
+          <div class="text-3xl font-extrabold display grad-text mb-1">25–35%</div>
+          <p class="text-white/50 text-xs">Lower op costs</p>
+        </div>
+      </div>
+      <div class="reveal-up opacity-0 border-anim glass rounded-2xl p-8">
+        <h3 class="font-semibold text-lg mb-5">What changes on day one</h3>
+        <ul class="space-y-4 text-sm text-white/60">
+          <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-violet-400 mt-1.5 shrink-0"></span>Faster incident resolution</li>
+          <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 shrink-0"></span>Reduced downtime</li>
+          <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Lower operational complexity</li>
+          <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-pink-400 mt-1.5 shrink-0"></span>Reduced alert fatigue</li>
+          <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-violet-400 mt-1.5 shrink-0"></span>Improved data trust</li>
+          <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 shrink-0"></span>Better customer experience</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section class="relative py-20 overflow-hidden" id="architecture" data-motion="zoom">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:900px;height:900px;top:-15%;left:-10%;background:radial-gradient(circle,rgba(59,130,246,0.2),transparent 70%);filter:blur(260px);animation:meshDrift2 34s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:700px;height:700px;right:-5%;bottom:-15%;background:radial-gradient(circle,rgba(139,92,246,0.2),transparent 70%);filter:blur(220px);animation:meshDrift1 30s ease-in-out infinite;animation-delay:2s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="archCanvas"></canvas>
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="reveal-up opacity-0 max-w-2xl mx-auto text-center mb-14 intro-scrim">
+      <span class="section-eyebrow mb-4">Architecture</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5">Built for <span class="grad-text">modern enterprise platforms.</span></h2>
+    </div>
+    <div class="reveal-up opacity-0 border-anim glass rounded-3xl px-6 py-12 lg:px-14 lg:py-14 overflow-x-auto" id="archWrap">
+      <svg viewBox="0 0 1280 360" class="w-full min-w-[960px] mx-auto block" id="archSvg">
+        <defs>
+          <linearGradient id="flowGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#22d3ee"/>
+          </linearGradient>
+          <linearGradient id="flowGradPink" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#ec4899"/>
+          </linearGradient>
+          <linearGradient id="flowGradFinal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+          <filter id="archGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <radialGradient id="boxFillP" cx="50%" cy="0%" r="120%">
+            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.16"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.03"/>
+          </radialGradient>
+          <radialGradient id="boxFillB" cx="50%" cy="0%" r="120%">
+            <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.16"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0.03"/>
+          </radialGradient>
+          <radialGradient id="boxFillC" cx="50%" cy="0%" r="120%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.16"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0.03"/>
+          </radialGradient>
+          <radialGradient id="boxFillK" cx="50%" cy="0%" r="120%">
+            <stop offset="0%" stop-color="#ec4899" stop-opacity="0.16"/><stop offset="100%" stop-color="#ec4899" stop-opacity="0.03"/>
+          </radialGradient>
+        </defs>
+
+        <!-- column headers -->
+        <g font-family="'Space Grotesk',Inter,sans-serif" font-size="13" font-weight="600" fill="#a8a3bd" letter-spacing="0.3">
+          <text x="105" y="34" text-anchor="middle">DATA SOURCES</text>
+          <text x="335" y="34" text-anchor="middle">COLLECTION</text>
+          <text x="525" y="34" text-anchor="middle">PROCESSING</text>
+          <text x="730" y="34" text-anchor="middle">OBSERVABILITY</text>
+          <text x="965" y="34" text-anchor="middle">RCA AGENTS</text>
+          <text x="1172" y="34" text-anchor="middle">ACCESS</text>
+        </g>
+        <g stroke="rgba(255,255,255,0.08)" stroke-width="1">
+          <line x1="105" y1="46" x2="105" y2="54"/>
+        </g>
+
+        <!-- connecting curves (behind boxes) -->
+        <g fill="none" opacity="0.7">
+          <path d="M195,180 C230,180 220,180 255,180" stroke="url(#flowGrad)" stroke-width="2" id="p1"/>
+          <path d="M415,180 C440,180 420,180 445,180" stroke="url(#flowGrad)" stroke-width="2" id="p2"/>
+          <path d="M605,180 C650,180 610,180 655,180" stroke="url(#flowGrad)" stroke-width="2" id="p3"/>
+          <path d="M855,150 C880,150 865,192 890,192" stroke="url(#flowGradPink)" stroke-width="2" id="p4"/>
+          <path d="M1055,192 C1080,192 1065,180 1090,180" stroke="url(#flowGradPink)" stroke-width="2" id="p5"/>
+          <path d="M1195,158 C1215,140 1210,120 1225,105" stroke="url(#flowGradFinal)" stroke-width="2" id="p6"/>
+          <path d="M1195,202 C1215,225 1210,250 1225,268" stroke="url(#flowGradFinal)" stroke-width="2" id="p7"/>
+        </g>
+        <!-- connector anchor nodes -->
+        <g>
+          <circle cx="195" cy="180" r="3.5" fill="#8b5cf6"/><circle cx="255" cy="180" r="3.5" fill="#22d3ee"/>
+          <circle cx="415" cy="180" r="3.5" fill="#8b5cf6"/><circle cx="445" cy="180" r="3.5" fill="#22d3ee"/>
+          <circle cx="605" cy="180" r="3.5" fill="#8b5cf6"/><circle cx="655" cy="180" r="3.5" fill="#22d3ee"/>
+          <circle cx="855" cy="150" r="3.5" fill="#22d3ee"/><circle cx="890" cy="192" r="3.5" fill="#ec4899"/>
+          <circle cx="1055" cy="192" r="3.5" fill="#ec4899"/><circle cx="1090" cy="180" r="3.5" fill="#8b5cf6"/>
+          <circle cx="1195" cy="158" r="3.5" fill="#8b5cf6"/><circle cx="1225" cy="105" r="3.5" fill="#ec4899"/>
+          <circle cx="1195" cy="202" r="3.5" fill="#8b5cf6"/><circle cx="1225" cy="268" r="3.5" fill="#ec4899"/>
+        </g>
+
+        <!-- col1 : Data Sources -->
+        <g id="col1">
+          <g>
+            <rect x="20" y="60" width="170" height="42" rx="10" fill="url(#boxFillP)" stroke="#8b5cf6" stroke-opacity="0.55"/>
+            <text x="46" y="86" font-size="15">🧱</text>
+            <text x="115" y="86" text-anchor="middle" fill="#e5e0ff" font-size="12.5" font-weight="500">Databricks</text>
+          </g>
+          <g>
+            <rect x="20" y="112" width="170" height="42" rx="10" fill="url(#boxFillP)" stroke="#8b5cf6" stroke-opacity="0.55"/>
+            <text x="46" y="138" font-size="15">⚙️</text>
+            <text x="115" y="138" text-anchor="middle" fill="#e5e0ff" font-size="12.5" font-weight="500">EMR</text>
+          </g>
+          <g>
+            <rect x="20" y="164" width="170" height="42" rx="10" fill="url(#boxFillP)" stroke="#8b5cf6" stroke-opacity="0.55"/>
+            <text x="46" y="190" font-size="15">🪣</text>
+            <text x="115" y="190" text-anchor="middle" fill="#e5e0ff" font-size="12.5" font-weight="500">S3 Access</text>
+          </g>
+          <g>
+            <rect x="20" y="216" width="170" height="42" rx="10" fill="url(#boxFillP)" stroke="#8b5cf6" stroke-opacity="0.55"/>
+            <text x="46" y="242" font-size="15">🔀</text>
+            <text x="115" y="242" text-anchor="middle" fill="#e5e0ff" font-size="12.5" font-weight="500">Step Functions</text>
+          </g>
+          <g>
+            <rect x="20" y="268" width="170" height="42" rx="10" fill="url(#boxFillP)" stroke="#8b5cf6" stroke-opacity="0.55"/>
+            <text x="46" y="294" font-size="15">🌬️</text>
+            <text x="115" y="294" text-anchor="middle" fill="#e5e0ff" font-size="12.5" font-weight="500">Airflow</text>
+          </g>
+        </g>
+
+        <!-- col2 : Collection -->
+        <rect x="255" y="159" width="160" height="42" rx="10" fill="url(#boxFillB)" stroke="#3b82f6" stroke-opacity="0.65" filter="url(#archGlow)"/>
+        <text x="281" y="185" font-size="15">📡</text>
+        <text x="345" y="185" text-anchor="middle" fill="#e5e0ff" font-size="12.5" font-weight="600">S3 / CloudWatch</text>
+
+        <!-- col3 : Processing -->
+        <rect x="445" y="159" width="160" height="42" rx="10" fill="url(#boxFillB)" stroke="#3b82f6" stroke-opacity="0.65" filter="url(#archGlow)"/>
+        <text x="471" y="185" font-size="15">λ</text>
+        <text x="545" y="185" text-anchor="middle" fill="#e5e0ff" font-size="12.5" font-weight="600">AWS Lambda</text>
+
+        <!-- col4 : Observability -->
+        <g id="col4">
+          <g>
+            <rect x="655" y="60" width="150" height="38" rx="9" fill="url(#boxFillC)" stroke="#22d3ee" stroke-opacity="0.6"/>
+            <text x="678" y="84" font-size="13">🔭</text>
+            <text x="736" y="84" text-anchor="middle" fill="#e5e0ff" font-size="12" font-weight="500">OTEL</text>
+          </g>
+          <g>
+            <rect x="655" y="106" width="150" height="38" rx="9" fill="url(#boxFillC)" stroke="#22d3ee" stroke-opacity="0.6"/>
+            <text x="678" y="130" font-size="13">📈</text>
+            <text x="736" y="130" text-anchor="middle" fill="#e5e0ff" font-size="12" font-weight="500">AMP</text>
+          </g>
+          <g>
+            <rect x="655" y="152" width="150" height="38" rx="9" fill="url(#boxFillC)" stroke="#22d3ee" stroke-opacity="0.6"/>
+            <text x="678" y="176" font-size="13">🧊</text>
+            <text x="736" y="176" text-anchor="middle" fill="#e5e0ff" font-size="12" font-weight="500">Grafana Loki</text>
+          </g>
+          <g>
+            <rect x="655" y="198" width="150" height="38" rx="9" fill="url(#boxFillC)" stroke="#22d3ee" stroke-opacity="0.6"/>
+            <text x="678" y="222" font-size="13">🧵</text>
+            <text x="736" y="222" text-anchor="middle" fill="#e5e0ff" font-size="12" font-weight="500">Tempo</text>
+          </g>
+          <g>
+            <rect x="655" y="244" width="150" height="38" rx="9" fill="url(#boxFillC)" stroke="#22d3ee" stroke-opacity="0.6"/>
+            <text x="678" y="268" font-size="13">🪶</text>
+            <text x="736" y="268" text-anchor="middle" fill="#e5e0ff" font-size="12" font-weight="500">Fluent Bit</text>
+          </g>
+        </g>
+
+        <!-- col5 : RCA Agents -->
+        <g id="col5">
+          <g>
+            <rect x="890" y="115" width="150" height="38" rx="9" fill="url(#boxFillK)" stroke="#ec4899" stroke-opacity="0.65"/>
+            <text x="913" y="139" font-size="13">🧊</text>
+            <text x="972" y="139" text-anchor="middle" fill="#e5e0ff" font-size="12" font-weight="500">Grafana Loki</text>
+          </g>
+          <g>
+            <rect x="890" y="161" width="150" height="38" rx="9" fill="url(#boxFillK)" stroke="#ec4899" stroke-opacity="0.65"/>
+            <text x="913" y="185" font-size="13">🔥</text>
+            <text x="972" y="185" text-anchor="middle" fill="#e5e0ff" font-size="12" font-weight="500">Prometheus</text>
+          </g>
+          <g>
+            <rect x="890" y="207" width="150" height="38" rx="9" fill="url(#boxFillK)" stroke="#ec4899" stroke-opacity="0.65"/>
+            <text x="913" y="231" font-size="13">🧵</text>
+            <text x="972" y="231" text-anchor="middle" fill="#e5e0ff" font-size="12" font-weight="500">Tempo</text>
+          </g>
+        </g>
+
+        <!-- col6 : Access -->
+        <rect x="1090" y="159" width="150" height="42" rx="10" fill="url(#boxFillP)" stroke="#8b5cf6" stroke-opacity="0.7" filter="url(#archGlow)"/>
+        <text x="1113" y="185" font-size="15">🖥️</text>
+        <text x="1178" y="185" text-anchor="middle" fill="#e5e0ff" font-size="12.5" font-weight="600">EKS + UI</text>
+
+        <circle cx="1225" cy="90" r="18" fill="url(#boxFillP)" stroke="#8b5cf6" stroke-width="1.4"/>
+        <text x="1225" y="96" text-anchor="middle" font-size="15">👤</text>
+        <text x="1225" y="122" text-anchor="middle" fill="#a8a3bd" font-size="11" font-weight="500">Users</text>
+
+        <rect x="1195" y="252" width="60" height="42" rx="10" fill="url(#boxFillB)" stroke="#3b82f6" stroke-opacity="0.6"/>
+        <text x="1225" y="278" text-anchor="middle" font-size="15">✉️</text>
+        <text x="1225" y="312" text-anchor="middle" fill="#a8a3bd" font-size="11" font-weight="500">Teams / Email</text>
+
+        <!-- data packets travelling along the curves -->
+        <g fill="#22d3ee">
+          <circle r="3" class="packet"><animateMotion dur="3s" repeatCount="indefinite" begin="0s"><mpath href="#p1"/></animateMotion></circle>
+          <circle r="3" class="packet"><animateMotion dur="3s" repeatCount="indefinite" begin="0.4s"><mpath href="#p2"/></animateMotion></circle>
+          <circle r="3" class="packet"><animateMotion dur="3s" repeatCount="indefinite" begin="0.8s"><mpath href="#p3"/></animateMotion></circle>
+        </g>
+        <g fill="#ec4899">
+          <circle r="3" class="packet"><animateMotion dur="3s" repeatCount="indefinite" begin="1.2s"><mpath href="#p4"/></animateMotion></circle>
+          <circle r="3" class="packet"><animateMotion dur="3s" repeatCount="indefinite" begin="1.6s"><mpath href="#p5"/></animateMotion></circle>
+        </g>
+        <g fill="#8b5cf6">
+          <circle r="3" class="packet"><animateMotion dur="3s" repeatCount="indefinite" begin="2s"><mpath href="#p6"/></animateMotion></circle>
+          <circle r="3" class="packet"><animateMotion dur="3s" repeatCount="indefinite" begin="2.3s"><mpath href="#p7"/></animateMotion></circle>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURE COMPARISON ============ -->
+<section class="relative py-20 overflow-hidden" id="compare" data-motion="left">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:700px;height:700px;top:10%;left:-10%;background:radial-gradient(circle,rgba(139,92,246,0.2),transparent 70%);filter:blur(220px);animation:meshDrift1 32s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:600px;height:600px;right:5%;bottom:-15%;background:radial-gradient(circle,rgba(34,211,238,0.18),transparent 70%);filter:blur(200px);animation:meshDrift3 36s ease-in-out infinite;animation-delay:3s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="compareCanvas"></canvas>
+  <div class="max-w-6xl mx-auto px-6 lg:px-10">
+    <div class="reveal-up opacity-0 max-w-2xl mx-auto text-center mb-14 intro-scrim">
+      <span class="section-eyebrow mb-4">Feature Comparison</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5">How ClairAI <span class="grad-text">stands apart.</span></h2>
+      <p class="text-white/55 text-lg">A side-by-side look at how ClairAI compares to leading observability platforms on the capabilities that actually drive reliability outcomes.</p>
+    </div>
+    <div class="reveal-up opacity-0 border-anim glass rounded-2xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-white/10 text-left text-white/50">
+            <th class="py-4 px-5 font-medium">Feature</th>
+            <th class="py-4 px-5 font-medium text-violet-300 relative">ClairAI<span class="absolute inset-0 -z-10 bg-violet-500/10"></span></th>
+            <th class="py-4 px-5 font-medium">Product X</th>
+            <th class="py-4 px-5 font-medium">Product Y</th>
+            <th class="py-4 px-5 font-medium">Product Z</th>
+          </tr>
+        </thead>
+        <tbody id="compareBody" class="divide-y divide-white/5">
+          <!-- rows injected/animated via JS for stagger; static fallback below -->
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">Unlimited accounts</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">Unlimited log &amp; metrics ingestion</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">Auto pipeline discovery</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">Native Databricks monitoring</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">AI root cause analysis</td><td class="px-5 bg-violet-500/5 text-blue-300 font-medium">Included</td><td class="px-5 text-white/50">$5–15K extra</td><td class="px-5 text-white/50">Add-on</td><td class="px-5 text-white/50">$5K+ extra</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">Unified logs + metrics + traces</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-emerald-400">✓</td><td class="px-5 text-amber-400 text-xs">Partial</td><td class="px-5 text-emerald-400">✓</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">Flat licensing (no per-host)</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">Cost transparency dashboard</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">On-prem deployment option</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-emerald-400">✓</td><td class="px-5 text-red-400/70">✕</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">AWS Managed Prometheus (AMP)</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5">AWS Managed Grafana (AMG)</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td></tr>
+          <tr class="cmp-row hover:bg-white/[0.03] transition-colors duration-75"><td class="py-3.5 px-5 rounded-bl-2xl">Public self-serve pricing</td><td class="px-5 bg-violet-500/5">✅</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-red-400/70">✕</td><td class="px-5 text-emerald-400">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="relative py-20 overflow-hidden" id="customers" data-motion="normal">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:800px;height:800px;top:-10%;right:-10%;background:radial-gradient(circle,rgba(236,72,153,0.2),transparent 70%);filter:blur(240px);animation:meshDrift2 34s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:700px;height:700px;left:-5%;bottom:-15%;background:radial-gradient(circle,rgba(59,130,246,0.2),transparent 70%);filter:blur(220px);animation:meshDrift1 30s ease-in-out infinite;animation-delay:2s;"></span><span class="blob" style="width:500px;height:500px;top:30%;left:40%;background:radial-gradient(circle,rgba(139,92,246,0.14),transparent 70%);filter:blur(180px);animation:meshDrift3 38s ease-in-out infinite;animation-delay:4s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="customersCanvas"></canvas>
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 mb-14">
+    <div class="reveal-up opacity-0 max-w-2xl mx-auto text-center intro-scrim">
+      <span class="section-eyebrow mb-4">Customers</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display">Trusted by <span class="grad-text">reliability teams.</span></h2>
+    </div>
+  </div>
+  <div class="relative overflow-hidden py-3">
+    <div class="marquee-track">
+      <!-- set 1 -->
+      <div class="glass border-anim rounded-2xl p-7 w-[360px] shrink-0">
+        <div class="text-violet-300 text-2xl mb-3">"</div>
+        <p class="text-white/70 text-sm leading-relaxed mb-5">ClairAI cut our MTTR from hours to minutes. The conversational RCA is the first AI feature my SREs actually use every day.</p>
+        <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+        <div class="text-sm font-semibold">Priya Raman</div>
+        <div class="text-white/40 text-xs">VP, Platform Engineering · Global Retail Bank</div>
+      </div>
+      <div class="glass border-anim rounded-2xl p-7 w-[360px] shrink-0">
+        <div class="text-violet-300 text-2xl mb-3">"</div>
+        <p class="text-white/70 text-sm leading-relaxed mb-5">We replaced four monitoring tools and reduced alert volume by 70% in the first quarter. Our on-call engineers can finally sleep.</p>
+        <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+        <div class="text-sm font-semibold">Marcus Chen</div>
+        <div class="text-white/40 text-xs">Head of SRE · Fortune 500 Insurer</div>
+      </div>
+      <div class="glass border-anim rounded-2xl p-7 w-[360px] shrink-0">
+        <div class="text-violet-300 text-2xl mb-3">"</div>
+        <p class="text-white/70 text-sm leading-relaxed mb-5">Auto pipeline discovery onboarded our entire AWS estate in a single afternoon. The Prometheus cost savings alone paid for the platform.</p>
+        <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+        <div class="text-sm font-semibold">Elena Vasquez</div>
+        <div class="text-white/40 text-xs">Director, Data Platform · Healthcare Analytics Leader</div>
+      </div>
+      <!-- duplicate set for seamless loop -->
+      <div class="glass border-anim rounded-2xl p-7 w-[360px] shrink-0">
+        <div class="text-violet-300 text-2xl mb-3">"</div>
+        <p class="text-white/70 text-sm leading-relaxed mb-5">ClairAI cut our MTTR from hours to minutes. The conversational RCA is the first AI feature my SREs actually use every day.</p>
+        <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+        <div class="text-sm font-semibold">Priya Raman</div>
+        <div class="text-white/40 text-xs">VP, Platform Engineering · Global Retail Bank</div>
+      </div>
+      <div class="glass border-anim rounded-2xl p-7 w-[360px] shrink-0">
+        <div class="text-violet-300 text-2xl mb-3">"</div>
+        <p class="text-white/70 text-sm leading-relaxed mb-5">We replaced four monitoring tools and reduced alert volume by 70% in the first quarter. Our on-call engineers can finally sleep.</p>
+        <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+        <div class="text-sm font-semibold">Marcus Chen</div>
+        <div class="text-white/40 text-xs">Head of SRE · Fortune 500 Insurer</div>
+      </div>
+      <div class="glass border-anim rounded-2xl p-7 w-[360px] shrink-0">
+        <div class="text-violet-300 text-2xl mb-3">"</div>
+        <p class="text-white/70 text-sm leading-relaxed mb-5">Auto pipeline discovery onboarded our entire AWS estate in a single afternoon. The Prometheus cost savings alone paid for the platform.</p>
+        <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+        <div class="text-sm font-semibold">Elena Vasquez</div>
+        <div class="text-white/40 text-xs">Director, Data Platform · Healthcare Analytics Leader</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESOURCES ============ -->
+<section class="relative py-20 overflow-hidden" id="resources" data-motion="up">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:700px;height:700px;top:-10%;left:10%;background:radial-gradient(circle,rgba(34,211,238,0.18),transparent 70%);filter:blur(220px);animation:meshDrift3 30s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:800px;height:800px;right:-10%;bottom:-20%;background:radial-gradient(circle,rgba(139,92,246,0.2),transparent 70%);filter:blur(240px);animation:meshDrift1 34s ease-in-out infinite;animation-delay:2s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="resourcesCanvas"></canvas>
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="reveal-up opacity-0 max-w-2xl mx-auto text-center mb-14 intro-scrim">
+      <span class="section-eyebrow mb-4">Resources</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5">Insights for <span class="grad-text">reliability leaders.</span></h2>
+      <p class="text-white/55 text-lg">Whitepapers, thought leadership, and deep-dive blogs from the ClairAI research team.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[160px] gap-5" id="resGrid">
+      <div class="res-card reveal-up opacity-0 border-anim glass rounded-2xl overflow-hidden group cursor-pointer flex flex-col lg:col-span-2 lg:row-span-2">
+        <div class="h-28 lg:h-40 bg-gradient-to-br from-violet-600/30 via-blue-600/15 to-transparent flex items-center justify-center text-3xl group-hover:scale-110 transition-transform duration-500 relative overflow-hidden shrink-0">
+          📄
+        </div>
+        <div class="p-6 flex-1 flex flex-col">
+          <span class="text-[11px] uppercase tracking-wide text-violet-300 font-semibold">Whitepaper</span>
+          <h3 class="font-semibold text-lg mt-2 mb-2 leading-snug">Platform Reliability Intelligence</h3>
+          <p class="text-white/50 text-sm mb-4 flex-1">Transforming distributed data pipeline monitoring, alerting, and RCA with AI.</p>
+          <span class="text-violet-300 text-sm font-medium flex items-center gap-1">Read more <span class="arrow-move">↗</span></span>
+        </div>
+      </div>
+
+      <div class="res-card reveal-up opacity-0 border-anim glass rounded-2xl overflow-hidden group cursor-pointer flex flex-col lg:col-span-2 lg:row-span-1">
+        <div class="p-5 flex-1 flex flex-col justify-center">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-xl">🧠</span>
+            <span class="text-[11px] uppercase tracking-wide text-blue-300 font-semibold">Thought Leadership</span>
+          </div>
+          <h3 class="font-semibold text-base mb-1 leading-snug line-clamp-2">From observability to AI-powered operational intelligence</h3>
+          <span class="text-violet-300 text-sm font-medium flex items-center gap-1">Read more <span class="arrow-move">↗</span></span>
+        </div>
+      </div>
+
+      <div class="res-card reveal-up opacity-0 border-anim glass rounded-2xl overflow-hidden group cursor-pointer flex flex-col lg:col-span-1 lg:row-span-1">
+        <div class="p-5 flex-1 flex flex-col justify-center">
+          <span class="text-xl mb-2 block">⭐</span>
+          <span class="text-[11px] uppercase tracking-wide text-pink-300 font-semibold">Case Study</span>
+          <h3 class="font-semibold text-sm mt-1 leading-snug line-clamp-2">iGuroo improves AWS reliability with ClairAI</h3>
+        </div>
+      </div>
+
+      <div class="res-card reveal-up opacity-0 border-anim glass rounded-2xl overflow-hidden group cursor-pointer flex flex-col lg:col-span-1 lg:row-span-1">
+        <div class="p-5 flex-1 flex flex-col justify-center">
+          <span class="text-xl mb-2 block">📐</span>
+          <span class="text-[11px] uppercase tracking-wide text-cyan-300 font-semibold">Spec Sheet</span>
+          <h3 class="font-semibold text-sm mt-1 leading-snug line-clamp-2">ClairAI product specifications</h3>
+        </div>
+      </div>
+
+      <div class="res-card reveal-up opacity-0 border-anim glass rounded-2xl overflow-hidden group cursor-pointer flex flex-col lg:col-span-2 lg:row-span-1">
+        <div class="p-5 flex-1 flex flex-col justify-center">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-xl">📡</span>
+            <span class="text-[11px] uppercase tracking-wide text-violet-300 font-semibold">Blog · 8 min</span>
+          </div>
+          <h3 class="font-semibold text-base mb-1 leading-snug line-clamp-2">Why distributed data pipeline monitoring is business-critical</h3>
+          <span class="text-violet-300 text-sm font-medium flex items-center gap-1">Read article <span class="arrow-move">↗</span></span>
+        </div>
+      </div>
+
+      <div class="res-card reveal-up opacity-0 border-anim glass rounded-2xl overflow-hidden group cursor-pointer flex flex-col lg:col-span-2 lg:row-span-1">
+        <div class="p-5 flex-1 flex flex-col justify-center">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-xl">🔔</span>
+            <span class="text-[11px] uppercase tracking-wide text-blue-300 font-semibold">Blog · 9 min</span>
+          </div>
+          <h3 class="font-semibold text-base mb-1 leading-snug line-clamp-2">The enterprise alerting problem: why more alerts don't mean better reliability</h3>
+          <span class="text-violet-300 text-sm font-medium flex items-center gap-1">Read article <span class="arrow-move">↗</span></span>
+        </div>
+      </div>
+
+      <div class="res-card reveal-up opacity-0 border-anim glass rounded-2xl overflow-hidden group cursor-pointer flex flex-col lg:col-span-4 lg:row-span-1">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-4 p-5 flex-1">
+          <div class="h-20 lg:h-full lg:w-28 shrink-0 rounded-xl bg-gradient-to-br from-cyan-600/30 to-pink-600/20 flex items-center justify-center text-2xl">🛡️</div>
+          <div class="flex-1">
+            <span class="text-[11px] uppercase tracking-wide text-cyan-300 font-semibold">Blog · 10 min</span>
+            <h3 class="font-semibold text-base mt-1 mb-1 leading-snug">AI-based root cause analysis: the future of reliability operations</h3>
+            <p class="text-white/50 text-sm">How conversational RCA collapses hours of log-diving into a single plain-English answer.</p>
+          </div>
+          <span class="text-violet-300 text-sm font-medium flex items-center gap-1 shrink-0">Read article <span class="arrow-move">↗</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="relative py-20 overflow-hidden" id="pricing" data-motion="zoom">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:1200px;height:1200px;top:-30%;left:15%;background:radial-gradient(circle,rgba(139,92,246,0.24),transparent 70%);filter:blur(280px);animation:meshDrift1 36s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:800px;height:800px;left:-10%;bottom:-25%;background:radial-gradient(circle,rgba(59,130,246,0.2),transparent 70%);filter:blur(240px);animation:meshDrift2 32s ease-in-out infinite;animation-delay:3s;"></span><span class="blob" style="width:600px;height:600px;top:20%;right:-5%;background:radial-gradient(circle,rgba(236,72,153,0.15),transparent 70%);filter:blur(200px);animation:meshDrift3 30s ease-in-out infinite;animation-delay:1s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="pricingCanvas"></canvas>
+  <div class="absolute inset-0 aurora opacity-45"><span class="a1"></span></div>
+  <div class="relative max-w-6xl mx-auto px-6 lg:px-10">
+    <div class="reveal-up opacity-0 max-w-2xl mx-auto text-center mb-14 intro-scrim">
+      <span class="section-eyebrow mb-4">Pricing</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5">Transparent <span class="grad-text">enterprise pricing.</span></h2>
+      <p class="text-white/55 text-lg">No per-host. No per-query. No hidden observability costs.</p>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-6 items-start">
+      <div class="price-card reveal-up opacity-0 border-anim glass rounded-2xl p-8">
+        <h3 class="font-semibold text-lg mb-1">Starter</h3>
+        <div class="flex items-baseline gap-1 my-4"><span class="text-4xl font-extrabold display price-num" data-target="15">$0K</span><span class="text-white/40 text-sm">/year</span></div>
+        <ul class="space-y-2.5 text-sm text-white/60 mb-8">
+          <li>✓ 500 GB logs</li><li>✓ AI RCA included</li><li>✓ Distributed pipeline discovery</li>
+        </ul>
+        <button class="magnetic w-full py-3 rounded-full border border-white/15 hover:bg-white/5 font-medium transition-colors duration-75">Schedule Demo</button>
+      </div>
+      <div class="price-card reveal-up opacity-0 relative border-anim glass rounded-2xl p-8 lg:scale-105 shadow-[0_0_60px_rgba(139,92,246,0.25)]">
+        <span class="absolute -top-3 left-1/2 -translate-x-1/2 text-[11px] font-semibold px-3 py-1 rounded-full btn-primary pulse-ring">POPULAR</span>
+        <h3 class="font-semibold text-lg mb-1">Standard</h3>
+        <div class="flex items-baseline gap-1 my-4"><span class="text-4xl font-extrabold display grad-text price-num" data-target="25">$0K</span><span class="text-white/40 text-sm">/year</span></div>
+        <ul class="space-y-2.5 text-sm text-white/60 mb-8">
+          <li>✓ Everything in Starter</li><li>✓ Enhanced monitoring</li><li>✓ Operational dashboards</li><li>✓ Priority support</li>
+        </ul>
+        <button class="magnetic ripple w-full py-3 rounded-full btn-primary font-semibold shadow-[0_0_25px_rgba(139,92,246,0.4)]">Schedule Demo</button>
+      </div>
+      <div class="price-card reveal-up opacity-0 border-anim glass rounded-2xl p-8">
+        <h3 class="font-semibold text-lg mb-1">Enterprise</h3>
+        <div class="flex items-baseline gap-1 my-4"><span class="text-4xl font-extrabold display price-num" data-target="40">$0K</span><span class="text-white/40 text-sm">/year</span></div>
+        <ul class="space-y-2.5 text-sm text-white/60 mb-8">
+          <li>✓ Everything in Standard</li><li>✓ Full enterprise integrations</li><li>✓ Advanced customization</li><li>✓ Dedicated support</li>
+        </ul>
+        <button class="magnetic w-full py-3 rounded-full border border-white/15 hover:bg-white/5 font-medium transition-colors duration-75">Schedule Demo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="relative py-20 overflow-hidden" id="faq" data-motion="right">
+<div class="glow-mesh blend-top blend-bottom"><span class="blob" style="width:700px;height:700px;top:-10%;right:-5%;background:radial-gradient(circle,rgba(59,130,246,0.18),transparent 70%);filter:blur(220px);animation:meshDrift2 34s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:600px;height:600px;left:10%;bottom:-15%;background:radial-gradient(circle,rgba(139,92,246,0.18),transparent 70%);filter:blur(200px);animation:meshDrift1 30s ease-in-out infinite;animation-delay:2s;"></span></div>
+
+  <canvas class="section-bg-canvas" id="faqCanvas"></canvas>
+  <div class="max-w-4xl mx-auto px-6 lg:px-10">
+    <div class="reveal-up opacity-0 max-w-2xl mx-auto text-center mb-14 intro-scrim">
+      <span class="section-eyebrow mb-4">FAQ</span>
+      <h2 class="text-4xl sm:text-5xl font-extrabold display mb-5">Frequently asked <span class="grad-text">questions.</span></h2>
+      <p class="text-white/55 text-lg">Everything teams ask before adopting ClairAI — answered.</p>
+    </div>
+    <div class="space-y-3" id="faqList">
+      <!-- FAQ items generated via JS to keep markup light -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="relative py-24 overflow-hidden" id="final-cta" data-motion="zoom">
+<div class="glow-mesh blend-top"><span class="blob" style="width:900px;height:900px;top:-20%;left:20%;background:radial-gradient(circle,rgba(139,92,246,0.24),transparent 70%);filter:blur(260px);animation:meshDrift1 32s ease-in-out infinite;animation-delay:0s;"></span><span class="blob" style="width:700px;height:700px;right:-5%;bottom:-20%;background:radial-gradient(circle,rgba(236,72,153,0.2),transparent 70%);filter:blur(220px);animation:meshDrift2 36s ease-in-out infinite;animation-delay:3s;"></span></div>
+
+  <canvas id="chaosCanvas" class="absolute inset-0"></canvas>
+  <div class="relative max-w-6xl mx-auto px-6 lg:px-10">
+    <div class="glass rounded-[28px] border border-white/10 p-8 sm:p-14 grid lg:grid-cols-2 gap-12 items-center overflow-hidden">
+      <div>
+        <span class="section-eyebrow mb-5">Clarity in one click</span>
+        <h2 class="reveal-up opacity-0 text-4xl sm:text-5xl font-extrabold display mb-7 leading-tight">Turn enterprise data chaos into <span class="grad-text">confident, real-time decisions.</span></h2>
+        <div class="reveal-up opacity-0 flex flex-wrap gap-4">
+          <button class="magnetic ripple btn-primary px-6 py-3.5 rounded-full font-semibold shadow-[0_0_35px_rgba(139,92,246,0.5)] flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Watch Demo Video
+          </button>
+          <a href="mailto:contact@infoservices.com" class="magnetic px-6 py-3.5 rounded-full font-semibold border border-white/15 hover:bg-white/5 transition-colors duration-75 glass">contact@infoservices.com</a>
+        </div>
+      </div>
+
+      <form class="reveal-up opacity-0 glass rounded-2xl border border-white/10 p-7 sm:p-8 space-y-5" onsubmit="event.preventDefault()">
+        <div class="border-b border-white/15 pb-2.5">
+          <input type="text" placeholder="Full Name" class="w-full bg-transparent outline-none text-sm placeholder-white/50" />
+        </div>
+        <div class="border-b border-white/15 pb-2.5">
+          <input type="email" placeholder="Email Id" class="w-full bg-transparent outline-none text-sm placeholder-white/50" />
+        </div>
+        <div class="border-b border-white/15 pb-2.5 flex items-center gap-2">
+          <span class="text-sm text-white/70 flex items-center gap-1 shrink-0">+1 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></span>
+          <input type="tel" placeholder="Phone Number" class="w-full bg-transparent outline-none text-sm placeholder-white/50" />
+        </div>
+        <div class="border-b border-white/15 pb-2.5">
+          <textarea rows="2" placeholder="Tell Us a Little About What You Need" class="w-full bg-transparent outline-none text-sm placeholder-white/50 resize-none"></textarea>
+        </div>
+        <button class="magnetic ripple btn-primary px-7 py-3 rounded-full font-semibold shadow-[0_0_30px_rgba(139,92,246,0.45)]">Submit</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="relative border-t border-white/10 pt-16 pb-8 overflow-hidden">
+<div class="glow-mesh blend-top">
+  <span class="blob" style="width:1100px;height:1100px;left:50%;top:-40%;transform:translateX(-50%);background:radial-gradient(circle,rgba(139,92,246,0.22),transparent 70%);filter:blur(260px);animation:meshDrift1 40s ease-in-out infinite;"></span>
+  <span class="blob" style="width:700px;height:700px;left:10%;bottom:-30%;background:radial-gradient(circle,rgba(59,130,246,0.15),transparent 70%);filter:blur(220px);animation:meshDrift2 34s ease-in-out infinite;animation-delay:3s;"></span>
+</div>
+  <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-violet-500/60 to-transparent footer-line"></div>
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-14">
+      <div class="lg:col-span-2">
+        <div class="text-xl font-bold display mb-4">Clair<span class="grad-text">AI</span></div>
+        <p class="text-white/45 text-sm max-w-xs mb-5">AI-native platform reliability intelligence for distributed enterprise systems.</p>
+        <div class="flex gap-3">
+          <a href="#" class="social-icon w-9 h-9 rounded-full glass flex items-center justify-center text-sm hover:text-violet-300 transition-colors duration-75">in</a>
+          <a href="#" class="social-icon w-9 h-9 rounded-full glass flex items-center justify-center text-sm hover:text-violet-300 transition-colors duration-75">𝕏</a>
+          <a href="#" class="social-icon w-9 h-9 rounded-full glass flex items-center justify-center text-sm hover:text-violet-300 transition-colors duration-75">gh</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 class="text-sm font-semibold mb-4 text-white/80">Product</h4>
+        <ul class="space-y-2.5 text-sm text-white/45">
+          <li><a href="#platform" class="hover:text-white transition-colors duration-75">Platform</a></li>
+          <li><a href="#copilot" class="hover:text-white transition-colors duration-75">AI Copilot</a></li>
+          <li><a href="#architecture" class="hover:text-white transition-colors duration-75">Architecture</a></li>
+          <li><a href="#pricing" class="hover:text-white transition-colors duration-75">Pricing</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="text-sm font-semibold mb-4 text-white/80">Company</h4>
+        <ul class="space-y-2.5 text-sm text-white/45">
+          <li><a href="#customers" class="hover:text-white transition-colors duration-75">Customers</a></li>
+          <li><a href="#resources" class="hover:text-white transition-colors duration-75">Resources</a></li>
+          <li><a href="#" class="hover:text-white transition-colors duration-75">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="text-sm font-semibold mb-4 text-white/80">Support</h4>
+        <ul class="space-y-2.5 text-sm text-white/45">
+          <li><a href="#faq" class="hover:text-white transition-colors duration-75">FAQ</a></li>
+          <li><a href="#" class="hover:text-white transition-colors duration-75">Contact</a></li>
+          <li><a href="#" class="hover:text-white transition-colors duration-75">Privacy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pt-8 border-t border-white/5 text-center text-white/30 text-xs">© 2026 ClairAI, an InfoServices company. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+// ---------- Page loads directly, hero animation starts immediately ----------
+window.addEventListener('load', () => { startHeroAnim(); });
+
+// ---------- Lenis smooth scroll ----------
+const lenis = new Lenis({duration:1.1, easing:(t)=>Math.min(1,1.001-Math.pow(2,-10*t))});
+function raf(time){lenis.raf(time);requestAnimationFrame(raf);}
+requestAnimationFrame(raf);
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time)=>{lenis.raf(time*1000);});
+gsap.ticker.lagSmoothing(0);
+gsap.registerPlugin(ScrollTrigger);
+
+// ---------- scroll progress bar ----------
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const pct = (h.scrollTop)/(h.scrollHeight - h.clientHeight)*100;
+  document.getElementById('progressBar').style.width = pct+'%';
+});
+
+// ---------- navbar on scroll ----------
+const navbar = document.getElementById('navbar');
+ScrollTrigger.create({start:50, end:99999, onUpdate:(self)=>{
+  if(self.scroll()>50){navbar.classList.add('glass','shadow-[0_10px_40px_rgba(0,0,0,0.4)]');}
+  else{navbar.classList.remove('glass','shadow-[0_10px_40px_rgba(0,0,0,0.4)]');}
+}});
+
+// ---------- cursor spotlight + glow ----------
+const spotlight = document.getElementById('spotlight');
+const glow = document.getElementById('cursorGlow');
+window.addEventListener('mousemove', (e)=>{
+  spotlight.style.setProperty('--mx', e.clientX+'px');
+  spotlight.style.setProperty('--my', e.clientY+'px');
+  gsap.to(glow, {x:e.clientX, y:e.clientY, duration:.15});
+});
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>gsap.to(glow,{width:44,height:44,background:'rgba(139,92,246,0.15)',duration:.2}));
+  el.addEventListener('mouseleave', ()=>gsap.to(glow,{width:22,height:22,background:'transparent',duration:.2}));
+});
+
+// ---------- magnetic buttons ----------
+document.querySelectorAll('.magnetic').forEach(btn=>{
+  btn.addEventListener('mousemove', (e)=>{
+    const r = btn.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width/2;
+    const y = e.clientY - r.top - r.height/2;
+    gsap.to(btn, {x:x*0.15, y:y*0.2, duration:.08, ease:'power1.out', overwrite:'auto'});
+  });
+  btn.addEventListener('mouseleave', ()=>gsap.to(btn,{x:0,y:0,duration:.15,ease:'power1.out',overwrite:'auto'}));
+});
+
+// ---------- ripple ----------
+document.querySelectorAll('.ripple').forEach(btn=>{
+  btn.addEventListener('click', (e)=>{
+    const r = btn.getBoundingClientRect();
+    const span = document.createElement('span');
+    span.className='ripple-el';
+    span.style.left = (e.clientX-r.left-10)+'px';
+    span.style.top = (e.clientY-r.top-10)+'px';
+    span.style.width=span.style.height='20px';
+    btn.appendChild(span);
+    setTimeout(()=>span.remove(),700);
+  });
+});
+
+// ---------- card tilt ----------
+document.querySelectorAll('.gap-card,.step-card,.stat-card,.res-card,.price-card').forEach(card=>{
+  card.classList.add('card-tilt');
+  card.addEventListener('mousemove',(e)=>{
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX-r.left)/r.width - 0.5;
+    const py = (e.clientY-r.top)/r.height - 0.5;
+    gsap.to(card,{rotateY:px*8, rotateX:-py*8, duration:.3, ease:'power2.out', transformPerspective:800});
+  });
+  card.addEventListener('mouseleave',()=>gsap.to(card,{rotateY:0,rotateX:0,duration:.5}));
+});
+
+// ---------- Hero word reveal ----------
+function startHeroAnim(){
+  gsap.timeline()
+    .to('.word',{opacity:1,y:0,duration:1.6,stagger:.13,ease:'power2.out'},0.3)
+    .to('.hero-item',{opacity:1,y:0,duration:1.4,stagger:.18,ease:'power2.out'},0.5)
+  gsap.fromTo('#heroDash',{opacity:0,x:40,y:20},{opacity:1,x:0,y:0,duration:1.8,ease:'power2.out',delay:.3});
+  gsap.fromTo('.card-item',{opacity:0,y:16},{opacity:1,y:0,duration:.7,stagger:.18,ease:'power2.out',delay:1.1});
+  gsap.to('.scroll-indicator',{scaleY:0.3,transformOrigin:'top',duration:1.2,yoyo:true,repeat:-1,ease:'sine.inOut'});
+  // gravity feel: gentle weighted bob + sway, like the card is hanging and settling under gravity
+  gsap.to('#heroDashCard',{rotateY:-4,rotateX:2,duration:4,yoyo:true,repeat:-1,ease:'sine.inOut'});
+  gsap.fromTo('#heroDash',
+    {y:-10},
+    {y:10,duration:2.6,yoyo:true,repeat:-1,ease:'sine.inOut',delay:2.2});
+  gsap.fromTo('#heroDash',
+    {x:-6},
+    {x:6,duration:3.4,yoyo:true,repeat:-1,ease:'power1.inOut',delay:2.2});
+}
+
+// ---------- Hero: light rays removed (was creating a V-shaped fan pattern) ----------
+
+// ---------- Hero: scroll-driven 3D depth parallax ----------
+ScrollTrigger.create({
+  trigger:'#hero', start:'top top', end:'bottom top', scrub:.6,
+  onUpdate:(self)=>{
+    const p = self.progress;
+    gsap.to('#heroInner',{rotateX:p*8, y:p*80, opacity:1-p*0.9, duration:.1, overwrite:'auto', transformOrigin:'50% 0%'});
+    gsap.to('#heroGrid',{y:p*120, duration:.1, overwrite:'auto'});
+    gsap.to('#starsCanvas',{y:p*60, duration:.1, overwrite:'auto'});
+  }
+});
+
+// ---------- Hero dashboard: mouse-driven 3D tilt on top of ambient rotation ----------
+(function(){
+  const dash = document.getElementById('heroDash');
+  const card = document.getElementById('heroDashCard');
+  if(!dash||!card) return;
+  dash.addEventListener('mousemove',(e)=>{
+    const r = dash.getBoundingClientRect();
+    const px = (e.clientX-r.left)/r.width - 0.5;
+    const py = (e.clientY-r.top)/r.height - 0.5;
+    gsap.to(card,{rotateY:-8+px*14, rotateX:4-py*14, duration:.4, ease:'power2.out'});
+  });
+  dash.addEventListener('mouseleave',()=>gsap.to(card,{rotateY:-8,rotateX:4,duration:.8,ease:'elastic.out(1,0.5)'}));
+})();
+gsap.set('.word',{opacity:0,y:30});
+gsap.set('.hero-item',{y:24});
+
+// ---------- section text entrance animation (eyebrow + heading, on scroll enter) ----------
+document.querySelectorAll('section').forEach(sec=>{
+  if(sec.id==='hero') return;
+  const targets = [sec.querySelector('.section-eyebrow'), sec.querySelector('h2')].filter(Boolean);
+  if(!targets.length) return;
+  gsap.set(targets,{opacity:0,y:26});
+  gsap.to(targets,{opacity:1,y:0,duration:.9,stagger:.12,ease:'power3.out',
+    scrollTrigger:{trigger:sec,start:'top 82%'}});
+});
+
+// ---------- generic reveal-up (with subtle cinematic 3D depth-in) ----------
+document.querySelectorAll('.reveal-up').forEach(el=>{
+  gsap.fromTo(el,{opacity:0,y:60,rotateX:8,transformPerspective:900,transformOrigin:'50% 100%'},
+    {opacity:1,y:0,rotateX:0,duration:1.1,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 85%'}});
+});
+
+// ---------- reliability gap cards stagger ----------
+gsap.utils.toArray('.gap-card').forEach((c,i)=>{
+  gsap.fromTo(c,{opacity:0,y:60,scale:.9},{opacity:1,y:0,scale:1,duration:.8,delay:i*.12,ease:'back.out(1.5)',
+    scrollTrigger:{trigger:'#platform',start:'top 70%'}});
+});
+
+// ---------- how it works: zigzag timeline, vertical line fills 1→4 as you scroll ----------
+(function(){
+  const steps = gsap.utils.toArray('.how-step2');
+  if (!steps.length) return;
+  gsap.set(steps,{opacity:1, scale:1});
+  steps[0].querySelector('.glass').classList.add('step-glow-active');
+
+  ScrollTrigger.create({
+    trigger:'#how-it-works',
+    start:'top 75%',
+    end:'bottom 25%',
+    scrub:0.6,
+    onUpdate:(self)=>{
+      const p = self.progress;
+      gsap.to('#howFill',{height:(p*100)+'%',overwrite:'auto',duration:.1});
+      const activeIdx = Math.min(3,Math.floor(p*4));
+      steps.forEach((s,i)=>{
+        const isActive = i===activeIdx;
+        s.querySelector('.glass').classList.toggle('step-glow-active', isActive);
+        gsap.to(s.querySelector('.ghost-num'),{color:isActive?'rgba(139,92,246,0.22)':'rgba(255,255,255,0.06)', duration:.35, overwrite:'auto'});
+      });
+    }
+  });
+})();
+
+// -- How ClairAI Works: connecting data-flow particles background --
+(function(){
+  const c = document.getElementById('howCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,parts=[];
+  function resize(){w=c.width=c.parentElement.offsetWidth;h=c.height=c.parentElement.offsetHeight;
+    parts=Array.from({length:36},()=>({x:Math.random()*w,y:Math.random()*h,vy:0.15+Math.random()*0.3,vx:(Math.random()-0.5)*0.1,r:1+Math.random()*1.4}));}
+  window.addEventListener('resize',resize); resize();
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    parts.forEach(p=>{
+      p.y-=p.vy; p.x+=p.vx;
+      if(p.y<-10) p.y=h+10;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(139,92,246,0.14)'; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ---------- why cards ----------
+gsap.utils.toArray('.why-item').forEach((c,i)=>{
+  gsap.fromTo(c,{opacity:0,x:i<3?-30:30},{opacity:1,x:0,duration:.8,delay:(i%3)*.15,ease:'power3.out',
+    scrollTrigger:{trigger:'#why',start:'top 65%'}});
+});
+
+// ---------- progress rings (Business Impact) ----------
+document.querySelectorAll('.ring-draw').forEach(svg=>{
+  const target = +svg.dataset.target;
+  const fill = svg.querySelector('.ring-fill');
+  const circumference = 238.7;
+  ScrollTrigger.create({trigger:svg, start:'top 88%', once:true, onEnter:()=>{
+    gsap.to(fill,{strokeDashoffset:circumference-(circumference*target/100), duration:1.6, ease:'power2.out'});
+  }});
+});
+
+// ---------- counters ----------
+document.querySelectorAll('.counter').forEach(el=>{
+  const target = +el.dataset.target;
+  const suffix = el.dataset.suffix||'';
+  ScrollTrigger.create({trigger:el, start:'top 85%', once:true, onEnter:()=>{
+    let obj={val:0};
+    gsap.to(obj,{val:target,duration:1.8,ease:'power2.out',onUpdate:()=>{el.textContent=Math.round(obj.val)+suffix;},
+      onComplete:()=>{gsap.fromTo(el,{scale:1},{scale:1.08,duration:.2,yoyo:true,repeat:1});}});
+  }});
+});
+document.querySelectorAll('.gap-counter').forEach(el=>{
+  const target = +el.dataset.target;
+  const suffix = el.dataset.suffix||'';
+  const prefix = el.dataset.prefix||'';
+  const useComma = el.dataset.comma==='true';
+  ScrollTrigger.create({trigger:el, start:'top 85%', once:true, onEnter:()=>{
+    let obj={val:0};
+    gsap.to(obj,{val:target,duration:1.8,ease:'power2.out',onUpdate:()=>{
+      const rounded = Math.round(obj.val);
+      const numStr = useComma ? rounded.toLocaleString('en-US') : rounded;
+      el.textContent = prefix+numStr+suffix;
+    },
+      onComplete:()=>{gsap.fromTo(el,{scale:1},{scale:1.08,duration:.2,yoyo:true,repeat:1});}});
+  }});
+});
+document.querySelectorAll('.price-num').forEach(el=>{
+  const target = +el.dataset.target;
+  ScrollTrigger.create({trigger:el, start:'top 90%', once:true, onEnter:()=>{
+    let obj={val:0};
+    gsap.to(obj,{val:target,duration:1.4,ease:'power2.out',onUpdate:()=>{el.textContent='$'+Math.round(obj.val)+'K';}});
+  }});
+});
+
+// ---------- architecture reacts to cursor ----------
+const archWrap = document.getElementById('archWrap');
+archWrap.addEventListener('mousemove',(e)=>{
+  const r = archWrap.getBoundingClientRect();
+  const px = (e.clientX-r.left)/r.width - 0.5;
+  const py = (e.clientY-r.top)/r.height - 0.5;
+  gsap.to('#archSvg',{rotateY:px*3,rotateX:-py*3,duration:.4,transformPerspective:1000});
+});
+gsap.fromTo('#archWrap',{opacity:0,scale:.95},{opacity:1,scale:1,duration:1,ease:'power3.out',
+  scrollTrigger:{trigger:'#architecture',start:'top 65%'}});
+
+// ---------- comparison rows stagger ----------
+gsap.utils.toArray('.cmp-row').forEach((row,i)=>{
+  gsap.fromTo(row,{opacity:0,x:-20},{opacity:1,x:0,duration:.5,delay:i*.05,ease:'power2.out',
+    scrollTrigger:{trigger:'#compare',start:'top 70%'}});
+});
+
+// ---------- resources stagger + arrow ----------
+gsap.utils.toArray('.res-card').forEach((c,i)=>{
+  gsap.fromTo(c,{opacity:0,y:50},{opacity:1,y:0,duration:.7,delay:i*.1,ease:'power3.out',
+    scrollTrigger:{trigger:'#resources',start:'top 70%'}});
+  c.addEventListener('mouseenter',()=>gsap.to(c.querySelector('.arrow-move'),{x:5,y:-5,duration:.3}));
+  c.addEventListener('mouseleave',()=>gsap.to(c.querySelector('.arrow-move'),{x:0,y:0,duration:.3}));
+});
+
+// ---------- pricing cards ----------
+gsap.utils.toArray('.price-card').forEach((c,i)=>{
+  gsap.fromTo(c,{opacity:0,y:60},{opacity:1,y:0,duration:.8,delay:i*.15,ease:'power3.out',
+    scrollTrigger:{trigger:'#pricing',start:'top 65%'}});
+});
+
+// ---------- typing text animations ----------
+function typeEl(el, speed=25){
+  const text = el.textContent;
+  el.textContent='';
+  let i=0;
+  ScrollTrigger.create({trigger:el, start:'top 85%', once:true, onEnter:()=>{
+    const iv=setInterval(()=>{el.textContent+=text[i];i++;if(i>=text.length)clearInterval(iv);},speed);
+  }});
+}
+document.querySelectorAll('.type-text, #term2type').forEach(el=>typeEl(el,20));
+
+// ---------- FAQ generation ----------
+const faqData = [
+  ["What is ClairAI?","ClairAI is an AI-native platform reliability intelligence solution that helps enterprises monitor distributed pipelines, detect failures faster, and resolve incidents through conversational operational intelligence."],
+  ["What problems does ClairAI solve?","ClairAI addresses alert fatigue, fragmented visibility, manual root cause analysis, and reactive operations across distributed data platforms."],
+  ["How is ClairAI different from traditional observability tools?","Unlike traditional tools that generate alerts, ClairAI delivers AI-driven operational intelligence — correlating signals automatically and recommending fixes in plain English."],
+  ["What environments does ClairAI support?","ClairAI supports distributed cloud-native environments including AWS, Databricks, and Kubernetes-based infrastructure."],
+  ["Can ClairAI monitor distributed data pipelines?","Yes. ClairAI auto-discovers and continuously monitors pipelines across services like EMR, Step Functions, and Airflow."],
+  ["Does ClairAI support Databricks monitoring?","Yes, ClairAI provides native Databricks monitoring out of the box, with zero-config auto-discovery."],
+  ["How does ClairAI perform root cause analysis?","ClairAI correlates logs, metrics, and traces across systems and lets engineers ask natural-language questions to pinpoint root cause in minutes."],
+  ["What is ClairAI Copilot?","ClairAI Copilot is a conversational AI interface that lets teams ask what went wrong across their systems and get instant, actionable answers."],
+  ["Can ClairAI recommend fixes?","Yes. ClairAI generates guided, step-by-step remediation recommendations and auto-generated runbooks from past incidents."],
+  ["Does ClairAI support predictive alerting?","Yes, ClairAI uses AI-driven failure prediction to surface issues before they impact pipelines."],
+  ["What telemetry data does ClairAI use?","ClairAI ingests logs, metrics, and traces from sources like OpenTelemetry, Prometheus, Grafana Loki, and Tempo."],
+  ["Does ClairAI support OpenTelemetry?","Yes, ClairAI is fully OpenTelemetry compatible."],
+  ["Can ClairAI reduce alert fatigue?","Yes — customers report up to 60% fewer escalations after adopting ClairAI's smart, correlated alerting."],
+  ["Is ClairAI suitable for enterprise environments?","Yes, ClairAI is built with enterprise-grade security, compliance, and flat licensing designed for large distributed platforms."]
+];
+const faqList = document.getElementById('faqList');
+faqData.forEach((item,i)=>{
+  const details = document.createElement('details');
+  details.className='faq-item border-anim glass rounded-2xl px-6 overflow-hidden';
+  details.innerHTML = `<summary class="py-5 flex items-center justify-between cursor-pointer list-none font-medium text-white/85">
+    <span>${item[0]}</span><span class="chev text-white/40 transition-transform duration-300">⌄</span></summary>
+    <p class="text-white/50 text-sm pb-5 leading-relaxed">${item[1]}</p>`;
+  faqList.appendChild(details);
+});
+gsap.utils.toArray('.faq-item').forEach((el,i)=>{
+  gsap.fromTo(el,{opacity:0,y:20},{opacity:1,y:0,duration:.6,delay:i*.05,ease:'power2.out',
+    scrollTrigger:{trigger:'#faq',start:'top 70%'}});
+});
+
+// ---------- footer reveal ----------
+gsap.utils.toArray('.footer-col').forEach((c,i)=>{
+  gsap.fromTo(c,{opacity:0,y:20},{opacity:1,y:0,duration:.6,delay:i*.1,ease:'power2.out',
+    scrollTrigger:{trigger:'footer',start:'top 90%'}});
+});
+gsap.fromTo('.footer-line',{scaleX:0},{scaleX:1,duration:1.2,ease:'power2.out',
+  scrollTrigger:{trigger:'footer',start:'top 95%'}});
+gsap.utils.toArray('.social-icon').forEach((s,i)=>{
+  gsap.fromTo(s,{opacity:0,scale:0},{opacity:1,scale:1,duration:.4,delay:i*.1,ease:'back.out(2)',
+    scrollTrigger:{trigger:'footer',start:'top 90%'}});
+});
+
+// ================= CANVAS: neural network background =================
+(function(){
+  const canvas = document.getElementById('neuralCanvas');
+  const ctx = canvas.getContext('2d');
+  let w,h,nodes=[];
+  function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;}
+  resize(); window.addEventListener('resize',resize);
+  const N = window.innerWidth<768?26:55;
+  for(let i=0;i<N;i++){
+    nodes.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25});
+  }
+  let mouse={x:w/2,y:h/2};
+  window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    nodes.forEach(n=>{
+      n.x+=n.vx;n.y+=n.vy;
+      if(n.x<0||n.x>w)n.vx*=-1;
+      if(n.y<0||n.y>h)n.vy*=-1;
+      const dx=mouse.x-n.x, dy=mouse.y-n.y, d=Math.hypot(dx,dy);
+      if(d<150){n.x-=dx*0.0025;n.y-=dy*0.0025;}
+    });
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y, d=Math.hypot(dx,dy);
+        if(d<140){
+          ctx.strokeStyle=`rgba(139,92,246,${0.15*(1-d/140)})`;
+          ctx.lineWidth=1;
+          ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(n=>{
+      ctx.beginPath();ctx.arc(n.x,n.y,1.8,0,Math.PI*2);
+      ctx.fillStyle='rgba(196,181,253,0.5)';ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ================= CANVAS: hero circuit grid =================
+(function(){
+  const canvas = document.getElementById('heroCircuitCanvas');
+  if(!canvas)return;
+  const ctx = canvas.getContext('2d');
+  let w,h,cell=64,pulses=[];
+  function resize(){
+    w=canvas.width=canvas.parentElement.offsetWidth;
+    h=canvas.height=canvas.parentElement.offsetHeight;
+    const cols=Math.ceil(w/cell), rows=Math.ceil(h/cell);
+    pulses=Array.from({length:16},()=>{
+      const horiz = Math.random()>0.5;
+      return {
+        horiz,
+        line: horiz? Math.floor(Math.random()*rows) : Math.floor(Math.random()*cols),
+        pos: Math.random(),
+        speed: 0.001+Math.random()*0.0016,
+        len: 0.06+Math.random()*0.08
+      };
+    });
+  }
+  resize(); window.addEventListener('resize',resize);
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='rgba(139,92,246,0.14)';
+    ctx.lineWidth=1;
+    for(let x=0;x<=w;x+=cell){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+    for(let y=0;y<=h;y+=cell){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+    pulses.forEach(p=>{
+      p.pos += p.speed; if(p.pos>1+p.len) p.pos=-p.len;
+      const a = Math.max(0,p.pos), b = Math.min(1,p.pos+p.len);
+      if(b<=0) return;
+      let grad;
+      if(p.horiz){
+        const y=p.line*cell;
+        grad=ctx.createLinearGradient(a*w,y,b*w,y);
+        grad.addColorStop(0,'rgba(34,211,238,0)'); grad.addColorStop(0.5,'rgba(34,211,238,0.85)'); grad.addColorStop(1,'rgba(34,211,238,0)');
+        ctx.strokeStyle=grad; ctx.lineWidth=1.6;
+        ctx.beginPath(); ctx.moveTo(a*w,y); ctx.lineTo(b*w,y); ctx.stroke();
+      } else {
+        const x=p.line*cell;
+        grad=ctx.createLinearGradient(x,a*h,x,b*h);
+        grad.addColorStop(0,'rgba(168,139,250,0)'); grad.addColorStop(0.5,'rgba(168,139,250,0.85)'); grad.addColorStop(1,'rgba(168,139,250,0)');
+        ctx.strokeStyle=grad; ctx.lineWidth=1.6;
+        ctx.beginPath(); ctx.moveTo(x,a*h); ctx.lineTo(x,b*h); ctx.stroke();
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ================= CANVAS: hero stars =================
+(function(){
+  const canvas = document.getElementById('starsCanvas');
+  if(!canvas)return;
+  const ctx = canvas.getContext('2d');
+  let w,h,stars=[];
+  function resize(){w=canvas.width=canvas.parentElement.offsetWidth;h=canvas.height=canvas.parentElement.offsetHeight;}
+  resize(); window.addEventListener('resize',resize);
+  for(let i=0;i<120;i++){stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3,tw:Math.random()*Math.PI*2});}
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    stars.forEach(s=>{
+      s.tw+=0.02;
+      const alpha = 0.3+Math.sin(s.tw)*0.3;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${alpha})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ================= SECTION-TO-SECTION 3D SCROLL FLOW (direction-aware, entrance-only) =================
+(function(){
+  const sections = gsap.utils.toArray('main > section').filter(s=>s.id!=='hero' && s.id!=='how-it-works');
+  const variants = {
+    left:  {in:{x:-90, rotateY:9, scale:.96}},
+    right: {in:{x:90, rotateY:-9, scale:.96}},
+    zoom:  {in:{scale:.88, y:20}},
+    up:    {in:{y:80, rotateX:6, scale:.97}},
+    normal:{in:{y:30, scale:.98}}
+  };
+  sections.forEach(sec=>{
+    const dir = sec.dataset.motion || 'up';
+    const v = variants[dir] || variants.up;
+    gsap.set(sec,{transformPerspective:1400, transformOrigin:'50% 50%'});
+    gsap.fromTo(sec,
+      {...v.in, opacity:0.5},
+      {x:0,y:0,rotateX:0,rotateY:0,scale:1,opacity:1, ease:'none',
+        scrollTrigger:{trigger:sec, start:'top 100%', end:'top 60%', scrub:.6}});
+  });
+})();
+
+// ================= PER-SECTION CONTENT-THEMED CANVAS BACKGROUNDS =================
+
+// -- Reliability Gap: fracturing grid lines (fragility) --
+(function(){
+  const c = document.getElementById('gapCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,cracks=[];
+  function resize(){w=c.width=c.parentElement.offsetWidth;h=c.height=c.parentElement.offsetHeight;
+    cracks=[]; for(let i=0;i<7;i++){cracks.push(genCrack());}}
+  function genCrack(){
+    let x=Math.random()*w, y=Math.random()*h*0.3, pts=[[x,y]];
+    for(let i=0;i<6;i++){x+=(Math.random()-0.5)*90; y+=h*0.11+Math.random()*20; pts.push([x,y]);}
+    return {pts, phase:Math.random()*Math.PI*2};
+  }
+  window.addEventListener('resize',resize); resize();
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,w,h); t+=0.01;
+    cracks.forEach(cr=>{
+      const alpha = 0.08+Math.sin(t+cr.phase)*0.05;
+      ctx.strokeStyle=`rgba(139,92,246,${Math.max(0.03,alpha)})`;
+      ctx.lineWidth=1;
+      ctx.beginPath();
+      cr.pts.forEach((p,i)=>{ i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]); });
+      ctx.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// -- AI Copilot: falling code-rain columns --
+(function(){
+  const c = document.getElementById('copilotCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,cols=[];
+  const chars='01{}<>/*ROOTCAUSEAI';
+  function resize(){w=c.width=c.parentElement.offsetWidth;h=c.height=c.parentElement.offsetHeight;
+    cols=Array.from({length:Math.floor(w/28)},(_,i)=>({x:i*28, y:Math.random()*-h, speed:0.4+Math.random()*0.6}));}
+  window.addEventListener('resize',resize); resize();
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    ctx.font='12px monospace';
+    cols.forEach(col=>{
+      col.y+=col.speed;
+      if(col.y>h) col.y = -20;
+      const ch = chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillStyle='rgba(139,92,246,0.10)';
+      ctx.fillText(ch,col.x,col.y);
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// -- Why ClairAI: particles orbiting a central point --
+(function(){
+  const c = document.getElementById('whyCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,parts=[];
+  function resize(){w=c.width=c.parentElement.offsetWidth;h=c.height=c.parentElement.offsetHeight;
+    parts=Array.from({length:26},()=> ({
+      r: 80+Math.random()*Math.min(w,h)*0.32, a:Math.random()*Math.PI*2, speed:(Math.random()-0.5)*0.006, size:1+Math.random()*1.6
+    }));}
+  window.addEventListener('resize',resize); resize();
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    const cx=w/2, cy=h*0.42;
+    parts.forEach(p=>{
+      p.a+=p.speed;
+      const x=cx+Math.cos(p.a)*p.r, y=cy+Math.sin(p.a)*p.r*0.5;
+      ctx.beginPath(); ctx.arc(x,y,p.size,0,Math.PI*2);
+      ctx.fillStyle='rgba(168,139,250,0.35)'; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// -- Business Impact: ascending growth-chart HUD (content-relevant) w/ cursor drift --
+(function(){
+  const c = document.getElementById('impactCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,bars=[],t=0;
+  let mx=0.5,my=0.5, tmx=0.5, tmy=0.5;
+  const wrap = c.parentElement;
+  wrap.addEventListener('mousemove',(e)=>{
+    const r = wrap.getBoundingClientRect();
+    tmx = (e.clientX-r.left)/r.width; tmy = (e.clientY-r.top)/r.height;
+  });
+  function resize(){
+    w=c.width=wrap.offsetWidth; h=c.height=wrap.offsetHeight;
+    const n=34;
+    bars=Array.from({length:n},(_,i)=>({
+      x: (w*0.03) + (w*0.94)*(i/(n-1)),
+      target: 0.12+ (i/(n-1))*0.55 + Math.random()*0.12,
+      cur:0,
+      w: (w*0.94/n)*0.5
+    }));
+  }
+  window.addEventListener('resize',resize); resize();
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    mx += (tmx-mx)*0.04; my += (tmy-my)*0.04;
+    const dx = (mx-0.5)*14, dy=(my-0.5)*10;
+    t+=0.01;
+
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.translate(dx,dy);
+
+    // faint baseline grid
+    ctx.strokeStyle='rgba(139,92,246,0.06)';
+    for(let gy=0; gy<h; gy+=h/5){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(w,gy); ctx.stroke(); }
+
+    const baseY = h*0.86;
+    const pts=[];
+    bars.forEach((b,i)=>{
+      b.cur += (b.target - b.cur) * 0.03;
+      const bh = b.cur * h * 0.5;
+      const grad = ctx.createLinearGradient(0, baseY-bh, 0, baseY);
+      grad.addColorStop(0,'rgba(34,211,238,0.4)');
+      grad.addColorStop(1,'rgba(139,92,246,0.04)');
+      ctx.fillStyle=grad;
+      ctx.fillRect(b.x-b.w/2, baseY-bh, b.w, bh);
+      pts.push({x:b.x, y:baseY-bh - 6});
+    });
+
+    // upward glowing trend line across bar tops
+    ctx.beginPath();
+    pts.forEach((p,i)=>{ i===0? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y); });
+    ctx.strokeStyle='rgba(236,72,153,0.4)';
+    ctx.lineWidth=1.6;
+    ctx.shadowColor='rgba(236,72,153,0.45)';
+    ctx.shadowBlur=6;
+    ctx.stroke();
+    ctx.shadowBlur=0;
+
+    // traveling glow dot along the trend line
+    const idx = Math.floor((Math.sin(t*0.6)*0.5+0.5) * (pts.length-1));
+    if(pts[idx]){
+      ctx.beginPath(); ctx.arc(pts[idx].x, pts[idx].y, 3.5, 0, Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.fill();
+    }
+
+    ctx.restore();
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// -- Architecture: faint circuit trace network --
+(function(){
+  const c = document.getElementById('archCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,lines=[];
+  function resize(){
+    w=c.width=c.parentElement.offsetWidth; h=c.height=c.parentElement.offsetHeight;
+    lines=[];
+    const cols=8, rows=5;
+    for(let i=0;i<cols;i++){
+      for(let j=0;j<rows;j++){
+        if(Math.random()>0.55){
+          const x1=(w/cols)*i, y1=(h/rows)*j;
+          const horiz = Math.random()>0.5;
+          const x2 = horiz? x1+(w/cols) : x1;
+          const y2 = horiz? y1 : y1+(h/rows);
+          lines.push({x1,y1,x2,y2,phase:Math.random()*Math.PI*2});
+        }
+      }
+    }
+  }
+  window.addEventListener('resize',resize); resize();
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,w,h); t+=0.015;
+    lines.forEach(l=>{
+      const alpha = 0.05+Math.sin(t+l.phase)*0.04;
+      ctx.strokeStyle=`rgba(34,211,238,${Math.max(0.02,alpha)})`;
+      ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(l.x1,l.y1); ctx.lineTo(l.x2,l.y2); ctx.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// -- Feature Comparison: horizontal scanning sweep --
+(function(){
+  const c = document.getElementById('compareCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,y=0;
+  function resize(){w=c.width=c.parentElement.offsetWidth;h=c.height=c.parentElement.offsetHeight;}
+  window.addEventListener('resize',resize); resize();
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    y += 1.2; if(y>h) y=0;
+    const grad = ctx.createLinearGradient(0,y-40,0,y+40);
+    grad.addColorStop(0,'rgba(139,92,246,0)'); grad.addColorStop(0.5,'rgba(139,92,246,0.06)'); grad.addColorStop(1,'rgba(139,92,246,0)');
+    ctx.fillStyle=grad; ctx.fillRect(0,y-40,w,80);
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// -- Testimonials: soft floating bokeh (glass reflections) --
+(function(){
+  const c = document.getElementById('customersCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,orbs=[];
+  function resize(){w=c.width=c.parentElement.offsetWidth;h=c.height=c.parentElement.offsetHeight;
+    orbs=Array.from({length:10},()=>({x:Math.random()*w,y:Math.random()*h,r:20+Math.random()*50,vx:(Math.random()-0.5)*0.15,vy:(Math.random()-0.5)*0.15,hue:Math.random()>0.5?'139,92,246':'59,130,246'}));}
+  window.addEventListener('resize',resize); resize();
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    orbs.forEach(o=>{
+      o.x+=o.vx; o.y+=o.vy;
+      if(o.x<0||o.x>w)o.vx*=-1; if(o.y<0||o.y>h)o.vy*=-1;
+      const g = ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
+      g.addColorStop(0,`rgba(${o.hue},0.10)`); g.addColorStop(1,`rgba(${o.hue},0)`);
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(o.x,o.y,o.r,0,Math.PI*2); ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// -- Resources: drifting document rectangles --
+(function(){
+  const c = document.getElementById('resourcesCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,docs=[];
+  function resize(){w=c.width=c.parentElement.offsetWidth;h=c.height=c.parentElement.offsetHeight;
+    docs=Array.from({length:12},()=>({x:Math.random()*w,y:h+Math.random()*h,speed:0.15+Math.random()*0.25,rw:24+Math.random()*16,rh:32+Math.random()*20,rot:(Math.random()-0.5)*0.3}));}
+  window.addEventListener('resize',resize); resize();
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    docs.forEach(d=>{
+      d.y-=d.speed; if(d.y<-60) d.y=h+40;
+      ctx.save(); ctx.translate(d.x,d.y); ctx.rotate(d.rot);
+      ctx.strokeStyle='rgba(196,181,253,0.08)'; ctx.lineWidth=1;
+      ctx.strokeRect(-d.rw/2,-d.rh/2,d.rw,d.rh);
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// -- Pricing: ascending value sparks --
+(function(){
+  const c = document.getElementById('pricingCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,sparks=[];
+  function resize(){w=c.width=c.parentElement.offsetWidth;h=c.height=c.parentElement.offsetHeight;
+    sparks=Array.from({length:30},()=>({x:Math.random()*w,y:h+Math.random()*h,speed:0.3+Math.random()*0.6,size:1+Math.random()*1.8,drift:(Math.random()-0.5)*0.3}));}
+  window.addEventListener('resize',resize); resize();
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    sparks.forEach(s=>{
+      s.y-=s.speed; s.x+=s.drift; if(s.y<-10) s.y=h+10;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+      ctx.fillStyle='rgba(196,181,253,0.4)'; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// -- FAQ: slow soft blur orbs (calm, resolved feeling) --
+(function(){
+  const c = document.getElementById('faqCanvas'); if(!c) return;
+  const ctx = c.getContext('2d'); let w,h,orbs=[];
+  function resize(){w=c.width=c.parentElement.offsetWidth;h=c.height=c.parentElement.offsetHeight;
+    orbs=Array.from({length:5},()=>({x:Math.random()*w,y:Math.random()*h,r:80+Math.random()*100,a:Math.random()*Math.PI*2}));}
+  window.addEventListener('resize',resize); resize();
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,w,h); t+=0.003;
+    orbs.forEach((o,i)=>{
+      const x = o.x+Math.cos(t+o.a+i)*40, y = o.y+Math.sin(t+o.a+i)*40;
+      const g = ctx.createRadialGradient(x,y,0,x,y,o.r);
+      g.addColorStop(0,'rgba(139,92,246,0.05)'); g.addColorStop(1,'rgba(139,92,246,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,o.r,0,Math.PI*2); ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+(function(){
+  const canvas = document.getElementById('chaosCanvas');
+  if(!canvas)return;
+  const ctx = canvas.getContext('2d');
+  let w,h,particles=[],t=0;
+  function resize(){
+    w=canvas.width=canvas.parentElement.offsetWidth;
+    h=canvas.height=canvas.parentElement.offsetHeight;
+    const cols=14, rows=8;
+    particles=[];
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        const gx = (w/cols)*(c+0.5), gy=(h/rows)*(r+0.5);
+        particles.push({
+          gx, gy,
+          rx: Math.random()*w, ry: Math.random()*h,
+          phase: Math.random()*Math.PI*2
+        });
+      }
+    }
+  }
+  resize(); window.addEventListener('resize',resize);
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    t+=0.006;
+    particles.forEach(p=>{
+      // order-factor: 0 = fully chaotic (left side), 1 = fully ordered grid (right side)
+      const orderF = Math.min(1, Math.max(0, (p.gx/w - 0.05) / 0.9));
+      const wob = Math.sin(t+p.phase)*(1-orderF)*40;
+      const x = p.rx*(1-orderF) + p.gx*orderF + wob*(1-orderF);
+      const y = p.ry*(1-orderF) + p.gy*orderF + Math.cos(t*0.8+p.phase)*(1-orderF)*30;
+      const alpha = 0.15 + orderF*0.35;
+      ctx.beginPath();
+      ctx.arc(x,y,1.4+orderF*0.8,0,Math.PI*2);
+      ctx.fillStyle = orderF>0.5 ? `rgba(34,211,238,${alpha})` : `rgba(139,92,246,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ================= Final safety refresh =================
+// Recalculates all ScrollTrigger start/end positions now that the pinned
+// "How ClairAI Works" section has inserted its spacer height — prevents
+// jumpy/mistimed reveals on the sections that were defined earlier in the script.
+window.addEventListener('load', ()=> ScrollTrigger.refresh());
+setTimeout(()=> ScrollTrigger.refresh(), 300);
+</script>
+<script>
+/* ===== Global floating Aurora blob field (~40 blobs, GPU-accelerated, GSAP-driven) ===== */
+(function(){
+  var colors = ['111,60,255','154,77,255','78,139,255','68,215,255','217,77,255'];
+  var sizes = [80,120,200,350,600];
+  var opacities = [0.04,0.07,0.09];
+  var field = document.getElementById('auroraField');
+  if(!field) return;
+  var frag = document.createDocumentFragment();
+  var blobs = [];
+  var COUNT = 40;
+  for(var i=0;i<COUNT;i++){
+    var el = document.createElement('span');
+    el.className = 'float-blob';
+    var size = sizes[Math.floor(Math.random()*sizes.length)];
+    var color = colors[Math.floor(Math.random()*colors.length)];
+    var op = opacities[Math.floor(Math.random()*opacities.length)];
+    var top = Math.random()*100;
+    var left = Math.random()*100;
+    var blur = Math.max(40, size*0.35);
+    el.style.cssText = 'width:'+size+'px;height:'+size+'px;top:'+top+'%;left:'+left+'%;'+
+      'background:radial-gradient(circle,rgba('+color+','+op+'),transparent 70%);'+
+      'filter:blur('+blur+'px);opacity:1;';
+    frag.appendChild(el);
+    blobs.push(el);
+  }
+  field.appendChild(frag);
+
+  if(window.gsap){
+    blobs.forEach(function(el, idx){
+      var dur = 20 + Math.random()*20; // 20-40s
+      var dx = (Math.random()*16 - 8);
+      var dy = (Math.random()*16 - 8);
+      var rot = (Math.random()*30 - 15);
+      var scaleTo = 0.85 + Math.random()*0.4;
+      gsap.to(el, {
+        duration: dur,
+        xPercent: dx,
+        yPercent: dy,
+        rotation: rot,
+        scale: scaleTo,
+        ease: 'sine.inOut',
+        repeat: -1,
+        yoyo: true,
+        delay: Math.random()*10
+      });
+    });
+  }
+})();
+</script>
+<script>
+/* ===== Cursor + scroll reactive pink/purple aurora parallax ===== */
+(function(){
+  var wrap = document.getElementById('cursorAurora');
+  if(!wrap) return;
+  var blobs = Array.prototype.slice.call(wrap.querySelectorAll('.c-blob'));
+  var mx = 0, my = 0, tx = 0, ty = 0, scrollY = 0;
+  window.addEventListener('mousemove', function(e){
+    mx = (e.clientX / window.innerWidth - 0.5) * 2;
+    my = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, {passive:true});
+  window.addEventListener('scroll', function(){
+    scrollY = window.scrollY || window.pageYOffset;
+  }, {passive:true});
+  function raf(){
+    tx += (mx - tx) * 0.04;
+    ty += (my - ty) * 0.04;
+    blobs.forEach(function(el){
+      var depth = parseFloat(el.getAttribute('data-depth')) || 0.03;
+      var scrollFactor = parseFloat(el.getAttribute('data-scroll')) || 0.02;
+      var x = tx * depth * 400;
+      var y = ty * depth * 400 + (scrollY * scrollFactor * -1);
+      el.style.transform = 'translate3d('+x+'px,'+y+'px,0)';
+    });
+    requestAnimationFrame(raf);
+  }
+  raf();
+})();
+</script>
+</body>
+</html>
